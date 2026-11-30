@@ -30,6 +30,15 @@ def accueil(context):
 
 
 @register.simple_tag
+def infrastructures():
+    """Pages « Backbone national » et « Data center » publiées, pour le pied de page (titres modifiables
+    dans l'administration)."""
+    from apps.pages.models import InfrastructurePage
+
+    return InfrastructurePage.objects.live().public().order_by("path")
+
+
+@register.simple_tag
 def version_cache():
     """Numéro de version du contenu, à placer dans les clés {% cache %} des gabarits."""
     return version_contenu()

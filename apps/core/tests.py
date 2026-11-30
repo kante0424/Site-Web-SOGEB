@@ -112,6 +112,13 @@ class SiteTests(TestCase):
                 with self.subTest(ancien=ancien, url=url):
                     self.assertNotIn(ancien, self.client.get(url).content.decode())
 
+    def test_liens_infrastructures_du_pied_de_page(self):
+        accueil = self.client.get("/")
+        self.assertContains(accueil, 'href="/backbone-national/"')
+        self.assertContains(accueil, 'href="/data-center/"')
+        self.assertContains(accueil, 'href="/backbone-national/#interconnexions-internationales"')
+        self.assertContains(self.client.get("/backbone-national/"), 'id="interconnexions-internationales"')
+
     def test_correction_des_anciennes_valeurs(self):
         from apps.core.contenu_officiel import corriger_contenus
         from apps.core.models import ChiffreCle

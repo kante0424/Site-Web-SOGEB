@@ -27,9 +27,10 @@
     <div>
       <h2 class="pied__titre">Infrastructures</h2>
       <ul class="pied__liste">
-        <li>Backbone national à fibre optique</li>
-        <li>Data center Tier III</li>
-        <li>Interconnexions régionales</li>
+        {% infrastructures as infras %}
+        {% for p in infras %}{% if p.slug == "backbone-national" %}<li><a href="{% pageurl p %}">Backbone national à fibre optique</a></li>{% endif %}{% endfor %}
+        {% for p in infras %}{% if p.slug == "data-center" %}<li><a href="{% pageurl p %}">Data center Tier III</a></li>{% endif %}{% endfor %}
+        {% for p in infras %}{% if p.slug == "backbone-national" %}<li><a href="{% pageurl p %}#interconnexions-internationales">Interconnexions régionales</a></li>{% endif %}{% endfor %}
       </ul>
     </div>
     <div>
