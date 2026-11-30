@@ -4,12 +4,18 @@ La commande peut être lancée autant de fois qu'on veut : elle ne crée une pag
 l'organigramme que s'il est encore provisoire et ne corrige que les anciennes valeurs (voir apps/core/contenu_officiel.py).
 Elle est appelée par LANCER_LE_SITE.bat, par scripts/deployer.sh et à la fin de initialiser_sogeb.
 """
+from pathlib import Path
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.core.contenu_officiel import corriger_contenus
 from apps.home.contenu_par_defaut import MISSIONS
 from apps.pages.models import OrganigrammePage, StandardPage
+
+
+PHOTO_SIEGE = Path(__file__).resolve().parents[2] / "ressources" / "siege-sogeb.jpg"
+TITRE_PHOTO_SIEGE = "Siège de la SOGEB"
 
 
 def _direction(intitule, *services):
@@ -113,8 +119,34 @@ class Command(BaseCommand):
             version.save_revision(log_action=True).publish()
             self.stdout.write(self.style.SUCCESS("Page « Organigramme » complétée et publiée (organigramme officiel)."))
 
+        self.ajouter_photo_siege(sogeb)
+
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
+
+    def ajouter_photo_siege(self, sogeb):
+        """Photo du siège (provisoire, en attendant les photos officielles) en tête de la page « La SOGEB ».
+
+        Ajoutée une seule fois : si elle est ensuite remplacée ou retirée dans l'administration, on n'y touche plus."""
+        from django.core.files.images import ImageFile
+        from wagtail.images import get_image_model
+
+        Image = get_image_model()
+        if Image.objects.filter(title=TITRE_PHOTO_SIEGE).exists():
+            return
+        with open(PHOTO_SIEGE, "rb") as f:
+            photo = Image(title=TITRE_PHOTO_SIEGE)
+            photo.file.save("siege-sogeb.jpg", ImageFile(f, name="siege-sogeb.jpg"), save=False)
+            photo.save()
+        page = sogeb.specific
+        version = page.get_latest_revision_as_object()
+        if version.image_id is None:
+            a_publier = page.live and not page.has_unpublished_changes
+            version.image = photo
+            revision = version.save_revision(log_action=True)
+            if a_publier:
+                revision.publish()
+            self.stdout.write(self.style.SUCCESS("Photo du siège ajoutée à la page « La SOGEB »."))
 
 
 def _organigramme_provisoire(page):

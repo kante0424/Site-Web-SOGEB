@@ -1,4 +1,6 @@
 """Tests de base : lancer avec « python manage.py test »."""
+import tempfile
+
 from django.contrib.auth.models import Group, User
 from django.core import mail
 from django.core.management import call_command
@@ -9,7 +11,12 @@ from wagtail.models import Page, Workflow
 from apps.contact.models import ContactPage
 
 
-@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", AXES_ENABLED=False)
+# Les images créées pendant les tests vont dans un dossier temporaire, pas dans media/
+MEDIA_TESTS = tempfile.mkdtemp(prefix="sogeb-tests-")
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", AXES_ENABLED=False,
+                   MEDIA_ROOT=MEDIA_TESTS)
 class SiteTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -121,6 +128,18 @@ class SiteTests(TestCase):
             niveaux = [int(n) for n in re.findall(r"<h([1-6])", self.client.get(url).content.decode())]
             with self.subTest(url=url):
                 self.assertEqual([(a, b) for a, b in zip(niveaux, niveaux[1:]) if b > a + 1], [])
+
+    def test_photo_du_siege(self):
+        from apps.pages.models import StandardPage
+
+        page = StandardPage.objects.get(slug="la-sogeb")
+        self.assertEqual(page.image.title, "Siège de la SOGEB")
+        self.assertContains(self.client.get("/la-sogeb/"), "bandeau__visuel")
+        page.image = None
+        page.save_revision().publish()
+        call_command("completer_sogeb", verbosity=0)  # retirée dans l'administration : on ne la remet pas
+        page.refresh_from_db()
+        self.assertIsNone(page.image)
 
     def test_liens_infrastructures_du_pied_de_page(self):
         accueil = self.client.get("/")
