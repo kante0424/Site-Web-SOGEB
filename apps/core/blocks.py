@@ -155,6 +155,7 @@ class CorpsBlock(blocks.StreamBlock):
     bouton = BoutonBlock()
     texte_image = TexteImageBlock()
     missions = MissionsBlock()
+    galerie = GalerieBlock()
 
 
 class MediathequeBlock(blocks.StreamBlock):

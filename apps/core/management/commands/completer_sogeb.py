@@ -16,6 +16,14 @@ from apps.pages.models import OrganigrammePage, StandardPage
 
 PHOTO_SIEGE = Path(__file__).resolve().parents[2] / "ressources" / "siege-sogeb.jpg"
 TITRE_PHOTO_SIEGE = "Siège de la SOGEB"
+# Photos du data center retouchées (novembre 2026) ; le titre sert aussi de texte alternatif
+DOSSIER_PHOTOS = PHOTO_SIEGE.parent / "datacenter"
+PHOTOS_DATACENTER = [
+    ("baies.jpg", "Allée des baies serveurs du data center SOGEB"),
+    ("incendie.jpg", "Système d'extinction automatique d'incendie du data center"),
+    ("batteries.jpg", "Salle des batteries assurant la continuité électrique"),
+    ("conteneurs.jpg", "Conteneurs techniques d'énergie du data center"),
+]
 
 
 def _direction(intitule, *services):
@@ -120,34 +128,79 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("Page « Organigramme » complétée et publiée (organigramme officiel)."))
 
         self.ajouter_photo_siege(sogeb)
+        self.ajouter_photos_datacenter()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
 
     def ajouter_photo_siege(self, sogeb):
-        """Photo du siège (provisoire, en attendant les photos officielles) en tête de la page « La SOGEB ».
-
-        Ajoutée une seule fois : si elle est ensuite remplacée ou retirée dans l'administration, on n'y touche plus."""
-        from django.core.files.images import ImageFile
-        from wagtail.images import get_image_model
-
-        Image = get_image_model()
-        if Image.objects.filter(title=TITRE_PHOTO_SIEGE).exists():
+        """Photo du siège (provisoire, en attendant les photos officielles) en tête de la page « La SOGEB »."""
+        photo = _importer_photo(TITRE_PHOTO_SIEGE, PHOTO_SIEGE)
+        if not photo:
             return
-        with open(PHOTO_SIEGE, "rb") as f:
-            photo = Image(title=TITRE_PHOTO_SIEGE)
-            photo.file.save("siege-sogeb.jpg", ImageFile(f, name="siege-sogeb.jpg"), save=False)
-            photo.save()
-        page = sogeb.specific
-        version = page.get_latest_revision_as_object()
-        if version.image_id is None:
-            a_publier = page.live and not page.has_unpublished_changes
+
+        def placer(version):
+            if version.image_id is not None:
+                return False
             version.image = photo
-            revision = version.save_revision(log_action=True)
-            if a_publier:
-                revision.publish()
+            return True
+
+        if _modifier_page(sogeb, placer):
             self.stdout.write(self.style.SUCCESS("Photo du siège ajoutée à la page « La SOGEB »."))
 
+    def ajouter_photos_datacenter(self):
+        """Photos du data center : la première en tête de page, toutes dans un album en fin de page."""
+        from apps.pages.models import InfrastructurePage
+
+        page = InfrastructurePage.objects.filter(slug="data-center").first()
+        if not page:
+            return
+        photos = [p for p in (_importer_photo(t, DOSSIER_PHOTOS / f) for f, t in PHOTOS_DATACENTER) if p]
+        if not photos:
+            return  # déjà importées : si elles ont été changées dans l'administration, on n'y touche plus
+
+        def completer(version):
+            if version.image_id is None:
+                version.image = photos[0]
+            blocs = version.corps.get_prep_value()
+            if not any(b["type"] == "galerie" for b in blocs):
+                blocs.append({"type": "galerie", "value": {"titre": "Le data center en images",
+                                                           "images": [p.pk for p in photos]}})
+                version.corps = blocs
+            return True
+
+        _modifier_page(page, completer)
+        self.stdout.write(self.style.SUCCESS("Photos du data center ajoutées (en-tête et album)."))
+
+
+def _importer_photo(titre, chemin):
+    """Importe une photo dans la médiathèque Wagtail, une seule fois. Renvoie None si elle y est déjà (par son
+    titre) : une photo remplacée ou retirée dans l'administration n'est donc jamais remise."""
+    from django.core.files.images import ImageFile
+    from wagtail.images import get_image_model
+
+    Image = get_image_model()
+    if Image.objects.filter(title=titre).exists():
+        return None
+    with open(chemin, "rb") as f:
+        photo = Image(title=titre)
+        photo.file.save(Path(chemin).name, ImageFile(f, name=Path(chemin).name), save=False)
+        photo.save()
+    return photo
+
+
+def _modifier_page(page, modifier):
+    """Applique `modifier` à la dernière version de la page, puis publie si la page était publiée sans brouillon
+    en attente. `modifier` renvoie True si quelque chose a changé."""
+    page = page.specific
+    version = page.get_latest_revision_as_object()
+    a_publier = page.live and not page.has_unpublished_changes
+    if not modifier(version):
+        return False
+    revision = version.save_revision(log_action=True)
+    if a_publier:
+        revision.publish()
+    return True
 
 def _organigramme_provisoire(page):
     version = page.get_latest_revision_as_object()

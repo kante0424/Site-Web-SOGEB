@@ -141,6 +141,21 @@ class SiteTests(TestCase):
         page.refresh_from_db()
         self.assertIsNone(page.image)
 
+    def test_photos_du_data_center(self):
+        from apps.pages.models import InfrastructurePage
+
+        page = InfrastructurePage.objects.get(slug="data-center")
+        self.assertTrue(page.image.title.startswith("Allée des baies"))
+        galeries = [b for b in page.corps if b.block_type == "galerie"]
+        self.assertEqual(len(galeries), 1)
+        self.assertEqual(len(galeries[0].value["images"]), 4)
+        reponse = self.client.get("/data-center/")
+        self.assertContains(reponse, "Le data center en images")
+        self.assertNotContains(reponse, "HUAWEI")
+        call_command("completer_sogeb", verbosity=0)  # relancer ne duplique pas l'album
+        page.refresh_from_db()
+        self.assertEqual(len([b for b in page.corps if b.block_type == "galerie"]), 1)
+
     def test_liens_infrastructures_du_pied_de_page(self):
         accueil = self.client.get("/")
         self.assertContains(accueil, 'href="/backbone-national/"')
