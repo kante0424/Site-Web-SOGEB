@@ -11,3 +11,6 @@ docker/certs/*
 !docker/certs/.gitkeep
 .site_initialise
 .cle_secrete_locale
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-journal
