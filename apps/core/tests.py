@@ -112,6 +112,16 @@ class SiteTests(TestCase):
                 with self.subTest(ancien=ancien, url=url):
                     self.assertNotIn(ancien, self.client.get(url).content.decode())
 
+    def test_hierarchie_des_titres(self):
+        """Aucun niveau de titre sauté (h1 puis h3, par exemple) : exigence d'accessibilité."""
+        import re
+
+        for url in ["/", "/la-sogeb/", "/la-sogeb/missions/", "/la-sogeb/organigramme/", "/backbone-national/",
+                    "/data-center/", "/services/", "/services/liaisons-louees-nationales/", "/actualites/", "/contact/"]:
+            niveaux = [int(n) for n in re.findall(r"<h([1-6])", self.client.get(url).content.decode())]
+            with self.subTest(url=url):
+                self.assertEqual([(a, b) for a, b in zip(niveaux, niveaux[1:]) if b > a + 1], [])
+
     def test_liens_infrastructures_du_pied_de_page(self):
         accueil = self.client.get("/")
         self.assertContains(accueil, 'href="/backbone-national/"')

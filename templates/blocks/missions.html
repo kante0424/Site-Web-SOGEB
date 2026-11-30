@@ -1,5 +1,5 @@
 {% load sogeb_tags %}
-{% if value.titre %}<h2>{{ value.titre }}</h2>{% endif %}
+{% if value.titre %}<h2>{{ value.titre }}</h2>{% else %}<h2 class="sr-only">Nos missions</h2>{% endif %}
 <div class="grille grille--4 grille--missions">
   {% for m in value.missions %}
   <article class="carte carte--mission anime">
