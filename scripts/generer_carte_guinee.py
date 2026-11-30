@@ -137,7 +137,7 @@ def main(chemin):
     svg = f"""{{# Fichier généré par scripts/generer_carte_guinee.py : ne pas modifier à la main. #}}
 <svg class="carte-guinee" viewBox="-110 -70 {LARGEUR + 220} {hauteur + 140}" role="img" aria-labelledby="carte-titre carte-desc" focusable="false">
   <title id="carte-titre">Carte du Backbone national de Guinée</title>
-  <desc id="carte-desc">Représentation simplifiée du réseau de fibre optique reliant Conakry et les {len(VILLES) - 1} préfectures du pays.</desc>
+  <desc id="carte-desc">Représentation simplifiée du réseau de fibre optique reliant Conakry et les principales villes du pays.</desc>
   <path class="carte-guinee__pays" d="{' '.join(chemins)}"/>
   <g class="carte-guinee__international">
 {chr(10).join(inter)}

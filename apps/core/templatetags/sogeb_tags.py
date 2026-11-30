@@ -6,6 +6,9 @@ from django.templatetags.static import static
 from django import template
 from wagtail.models import Site
 
+from django.core.cache import cache
+
+from apps.core.cache import version_contenu
 from apps.core.models import ChiffreCle, Valeur
 
 register = template.Library()
@@ -27,13 +30,19 @@ def accueil(context):
 
 
 @register.simple_tag
+def version_cache():
+    """Numéro de version du contenu, à placer dans les clés {% cache %} des gabarits."""
+    return version_contenu()
+
+
+@register.simple_tag
 def chiffres_cles():
-    return ChiffreCle.objects.all()
+    return cache.get_or_set(f"chiffres:{version_contenu()}", lambda: list(ChiffreCle.objects.all()))
 
 
 @register.simple_tag
 def valeurs():
-    return Valeur.objects.all()
+    return cache.get_or_set(f"valeurs:{version_contenu()}", lambda: list(Valeur.objects.all()))
 
 
 @register.filter

@@ -94,6 +94,8 @@ strong { color: var(--encre); }
 .logo__texte { display: flex; flex-direction: column; line-height: 1; }
 .logo__texte strong { font-family: var(--titres); font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; color: var(--vert-900); }
 .logo__texte small { font-size: .66rem; color: var(--encre-3); text-transform: uppercase; letter-spacing: .14em; font-weight: 600; margin-top: .2rem; }
+/* Nom complet de la société sous le sigle (en-tête) : deux lignes au plus */
+.logo__texte--complet small { max-width: 15.5rem; line-height: 1.3; letter-spacing: .06em; font-size: .62rem; }
 .logo--clair .logo__texte strong { color: #fff; }
 .logo--clair .logo__texte small { color: #9cc4ad; }
 
@@ -549,6 +551,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
   .pied__grille { grid-template-columns: 1fr; gap: 2rem; }
   .logo img { width: 44px; height: 44px; }
   .logo__texte strong { font-size: 1.45rem; }
+  .logo__texte--complet small { max-width: 12.5rem; font-size: .56rem; letter-spacing: .04em; }
   .carte-guinee__noms text { font-size: 22px; }
   .carte-guinee__international-noms text { font-size: 19px; }
 }

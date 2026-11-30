@@ -1,4 +1,5 @@
-{% load static wagtailcore_tags sogeb_tags %}{% accueil as racine %}{% menu_principal as menu %}
+{% load static cache wagtailcore_tags sogeb_tags %}{% version_cache as v %}{% now "Y" as annee %}
+{% cache 3600 pied v annee request.get_host %}{% accueil as racine %}{% menu_principal as menu %}
 {% with c=settings.core.SiteSettings %}
 <footer class="pied">
   <div class="conteneur pied__grille">
@@ -51,3 +52,4 @@
   </div>
 </footer>
 {% endwith %}
+{% endcache %}

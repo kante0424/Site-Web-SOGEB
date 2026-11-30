@@ -1,13 +1,47 @@
-"""Ajoute au site les pages prévues après l'initialisation, sans rien modifier de ce qui existe déjà.
+"""Ajoute au site les pages prévues après l'initialisation et applique les valeurs officielles.
 
-La commande peut être lancée autant de fois qu'on veut : elle ne crée une page que si elle manque.
+La commande peut être lancée autant de fois qu'on veut : elle ne crée une page que si elle manque, ne remplace
+l'organigramme que s'il est encore provisoire et ne corrige que les anciennes valeurs (voir apps/core/contenu_officiel.py).
 Elle est appelée par LANCER_LE_SITE.bat, par scripts/deployer.sh et à la fin de initialiser_sogeb.
 """
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.core.contenu_officiel import corriger_contenus
 from apps.home.contenu_par_defaut import MISSIONS
 from apps.pages.models import OrganigrammePage, StandardPage
+
+
+def _direction(intitule, *services):
+    return {"type": "direction",
+            "value": {"intitule": intitule, "sigle": "", "responsable": "", "photo": None, "services": list(services)}}
+
+
+def _entite(intitule):
+    return {"type": "entite", "value": {"intitule": intitule, "sigle": "", "responsable": "", "photo": None}}
+
+
+# Organigramme officiel transmis par la Direction (mise à jour du 18/12/2025). Les noms des responsables ne sont
+# pas publiés : ils peuvent être ajoutés dans l'administration une fois la publication autorisée.
+ORGANIGRAMME = dict(
+    search_description="L'organisation de la SOGEB : Conseil d'administration, Direction générale, "
+                       "directions et départements techniques.",
+    introduction="La SOGEB est administrée par un Conseil d'administration. La Direction générale, appuyée par la "
+                 "Direction générale adjointe, coordonne huit directions et trois départements techniques.",
+    dg_intitule="Direction générale",
+    rattachements=[_entite("Direction générale adjointe"), _entite("Direction du contrôle de gestion")],
+    directions=[
+        _direction("Direction technique", "Qualité de service (QoS)", "Service énergie", "Département Backbone",
+                   "Département Datacenter", "Département Systèmes de sécurité et d'information"),
+        _direction("Direction commerciale", "Division gestion de capacité et facturation", "Division recouvrement"),
+        _direction("Direction marketing et communication", "Division communication et marketing"),
+        _direction("Direction des finances et de la comptabilité", "Comptabilité", "Trésorerie"),
+        _direction("Direction des ressources humaines", "Ressources humaines", "Hygiène, sécurité et environnement (HSE)"),
+        _direction("Direction des affaires juridiques et de la conformité", "Affaires juridiques", "Conformité"),
+        _direction("Direction des achats, de l'approvisionnement, de la logistique et du patrimoine",
+                   "Logistique et patrimoine", "Magasin"),
+    ],
+)
 
 
 def _section(titre, *paragraphes):
@@ -20,7 +54,8 @@ def _texte_image(titre, texte, illustration, a_droite=True):
 
 
 class Command(BaseCommand):
-    help = "Ajoute les pages « Nos missions » et « Organigramme » sous « La SOGEB » si elles manquent."
+    help = ("Ajoute les pages « Nos missions » et « Organigramme » sous « La SOGEB » si elles manquent, "
+            "puis applique les chiffres et coordonnées officiels.")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -44,7 +79,7 @@ class Command(BaseCommand):
                     _texte_image(
                         "Gérer et exploiter le Backbone national",
                         "La SOGEB assure la gestion, l'exploitation et la maintenance du réseau de fibre optique qui "
-                        "relie les 8 gouvernorats, les 33 préfectures et plus de 45 localités, ainsi que les liaisons "
+                        "relie les 10 régions, les 44 préfectures et plus de 45 localités, ainsi que les liaisons "
                         "vers les pays voisins.", "fibre", True),
                     _texte_image(
                         "Héberger et protéger les données",
@@ -62,19 +97,27 @@ class Command(BaseCommand):
             missions.save_revision().publish()
             self.stdout.write(self.style.SUCCESS("Page « Nos missions » créée et publiée."))
 
-        if not OrganigrammePage.objects.exists():
+        organigramme = OrganigrammePage.objects.first()
+        if not organigramme:
             organigramme = OrganigrammePage(
-                title="Organigramme", slug="organigramme", show_in_menus=True, live=False,
-                seo_title="Organigramme de la SOGEB",
-                search_description="L'organisation de la SOGEB : Direction générale et directions.",
-                introduction="L'organisation de la SOGEB autour de sa Direction générale.",
-                directions=[
-                    ("direction", {"intitule": "Direction marketing et communication", "sigle": "",
-                                   "responsable": "", "photo": None, "services": []}),
-                    ("direction", {"intitule": "DSSI", "sigle": "", "responsable": "", "photo": None, "services": []}),
-                ],
-            )
+                title="Organigramme", slug="organigramme", show_in_menus=True,
+                seo_title="Organigramme de la SOGEB", **ORGANIGRAMME)
             sogeb.add_child(instance=organigramme)
-            organigramme.save_revision()  # brouillon : à compléter et publier après accord de la Direction
-            self.stdout.write(self.style.SUCCESS(
-                "Page « Organigramme » créée en brouillon (à compléter puis publier dans l'administration)."))
+            organigramme.save_revision().publish()
+            self.stdout.write(self.style.SUCCESS("Page « Organigramme » créée et publiée (organigramme officiel)."))
+        elif _organigramme_provisoire(organigramme):
+            # Remplace le brouillon provisoire (deux directions sans services) par l'organigramme officiel
+            version = organigramme.get_latest_revision_as_object()
+            for champ, valeur in ORGANIGRAMME.items():
+                setattr(version, champ, valeur)
+            version.save_revision(log_action=True).publish()
+            self.stdout.write(self.style.SUCCESS("Page « Organigramme » complétée et publiée (organigramme officiel)."))
+
+        for element in corriger_contenus():
+            self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
+
+
+def _organigramme_provisoire(page):
+    version = page.get_latest_revision_as_object()
+    directions = version.directions.get_prep_value()
+    return len(directions) <= 2 and not any(d["value"].get("services") for d in directions)

@@ -33,8 +33,8 @@ class HomePage(Page):
         "Titre", max_length=120, blank=True, default="Un acteur stratégique du numérique en Guinée")
     presentation_texte = models.TextField(
         "Texte", max_length=700, blank=True,
-        default="La SOGEB gère et exploite le Backbone national à fibre optique, qui relie les 8 gouvernorats, "
-                "les 33 préfectures et plus de 45 localités. Avec son data center Tier III, elle accompagne "
+        default="La SOGEB gère et exploite le Backbone national à fibre optique, qui relie les 10 régions, "
+                "les 44 préfectures et plus de 45 localités. Avec son data center Tier III, elle accompagne "
                 "opérateurs, entreprises et institutions dans la transformation numérique de la Guinée.")
     presentation_points = models.TextField(
         "Points forts", max_length=400, blank=True,

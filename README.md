@@ -95,10 +95,26 @@ Sauvegarde nocturne, à ajouter dans la crontab du serveur :
 30 2 * * * cd /opt/sogeb-site && ./scripts/sauvegarde.sh >> backups/sauvegarde.log 2>&1
 ```
 
+## Sécurité et montée en charge
+
+- **Charge** : Gunicorn lance plusieurs processus avec 4 fils chacun (`gunicorn.conf.py`, réglable par `GUNICORN_WORKERS`
+  et `GUNICORN_THREADS`). Redis garde en cache l'en-tête, le pied de page, les chiffres clés, les images redimensionnées
+  et les sessions ; le cache est renouvelé automatiquement à chaque publication (`apps/core/cache.py`).
+  PostgreSQL réutilise ses connexions. Sur le poste de développement, SQLite fonctionne en mode WAL pour accepter
+  plusieurs personnes à la fois (lien de démonstration).
+- **Administration** : blocage 1 h après 5 échecs de connexion (django-axes), mots de passe de 12 caractères minimum,
+  déconnexion après 8 h, circuit de validation, adresse `/gestion/` non standard.
+- **Formulaire de contact** : champ piège anti-robots, 5 messages au plus par adresse IP toutes les 10 minutes,
+  limite de débit dans Nginx.
+- **Secrets** : aucune clé dans le code. En production, `DJANGO_SECRET_KEY` vient du `.env` ; sur un poste de
+  développement, une clé propre au poste est créée dans `.cle_secrete_locale` (non versionné).
+- **Chiffres et coordonnées officiels** : `apps/core/contenu_officiel.py`. La commande `completer_sogeb` (lancée à
+  chaque démarrage et déploiement) remplace les anciennes valeurs encore présentes en base.
+
 ## Avant la mise en ligne
 
 - [ ] Coordonnées officielles saisies dans **Paramètres → Paramètres du site**
-- [ ] Chiffre officiel de la longueur du réseau confirmé (4 500 km ou 4 352 km) dans **Fragments → Chiffres clés** et dans les textes
+- [x] Chiffres officiels confirmés : 4 365 km de fibre optique, 10 régions, 44 préfectures (novembre 2026)
 - [ ] Adresse destinataire du formulaire renseignée sur la page Contact
 - [ ] Photographies réelles ajoutées (bannière d'accueil, pages Backbone et Data center)
 - [ ] Mentions légales et politique de confidentialité complétées puis publiées

@@ -11,7 +11,24 @@ from .base import *  # noqa: F401,F403
 TUNNEL = os.environ.get("SOGEB_TUNNEL") == "1"
 
 DEBUG = not TUNNEL
-SECRET_KEY = "dev-uniquement-ne-pas-utiliser-en-production"
+
+def _cle_secrete_locale():
+    """Clé propre à ce poste, créée au premier lancement dans un fichier non versionné.
+
+    Le dépôt GitHub est public : une clé écrite dans le code permettrait de fabriquer de faux cookies de session et
+    d'entrer dans l'administration dès que le site est exposé par le tunnel."""
+    import secrets
+    from pathlib import Path
+
+    if os.environ.get("DJANGO_SECRET_KEY"):
+        return os.environ["DJANGO_SECRET_KEY"]
+    fichier = Path(__file__).resolve().parent.parent.parent / ".cle_secrete_locale"
+    if not fichier.exists():
+        fichier.write_text(secrets.token_urlsafe(50), encoding="utf-8")
+    return fichier.read_text(encoding="utf-8").strip()
+
+
+SECRET_KEY = _cle_secrete_locale()
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 if TUNNEL:

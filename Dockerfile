@@ -23,4 +23,4 @@ USER sogeb
 RUN DJANGO_SECRET_KEY=build DJANGO_ALLOWED_HOSTS=localhost python manage.py collectstatic --noinput
 
 EXPOSE 8000
-CMD ["gunicorn", "sogeb.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--access-logfile", "-"]
+CMD ["gunicorn", "sogeb.wsgi:application", "-c", "gunicorn.conf.py"]

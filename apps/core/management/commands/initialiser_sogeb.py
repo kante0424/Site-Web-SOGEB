@@ -18,6 +18,7 @@ from wagtail.models import (
 
 from apps.actualites.models import NewsIndexPage
 from apps.contact.models import ContactPage, FormField
+from apps.core.contenu_officiel import COURRIEL, TELEPHONE
 from apps.core.models import ChiffreCle, SiteSettings, Valeur
 from apps.home.contenu_par_defaut import ACCROCHE, missions_stream
 from apps.home.models import HomePage
@@ -40,8 +41,8 @@ def liste(titre, elements):
 
 
 CHIFFRES = [
-    ("4 500", "km", "de fibre optique"),
-    ("33", "", "préfectures raccordées"),
+    ("4 365", "km", "de fibre optique"),
+    ("44", "", "préfectures raccordées"),
     ("+45", "", "localités d'importance économique"),
     ("62", "", "points d'interconnexion nationaux"),
     ("1 000", "To", "de stockage au data center"),
@@ -133,7 +134,10 @@ class Command(BaseCommand):
         else:
             site = Site.objects.create(hostname="localhost", port=80, root_page=accueil, is_default_site=True, site_name="SOGEB")
 
-        SiteSettings.for_site(site).save()
+        reglages = SiteSettings.for_site(site)
+        reglages.telephone_principal = TELEPHONE
+        reglages.email_contact = COURRIEL
+        reglages.save()
         for i, (valeur, unite, libelle) in enumerate(CHIFFRES):
             ChiffreCle.objects.create(valeur=valeur, unite=unite, libelle=libelle, ordre=i)
         for i, (nom, description, icone) in enumerate(VALEURS):
@@ -152,9 +156,9 @@ class Command(BaseCommand):
                                "au service des opérateurs, entreprises et institutions de Guinée.",
             accroche=ACCROCHE,
             missions=missions_stream(),
-            sous_titre="Près de 4 500 km de fibre optique et un data center Tier III pour transporter et héberger "
+            sous_titre="4 365 km de fibre optique et un data center Tier III pour transporter et héberger "
                        "les données des opérateurs, des entreprises et des institutions.",
-            backbone_texte="Un réseau de fibre optique qui relie les 8 gouvernorats, les 33 préfectures et plus de "
+            backbone_texte="Un réseau de fibre optique qui relie les 10 régions, les 44 préfectures et plus de "
                            "45 localités, interconnecté aux pays voisins.",
             datacenter_texte="Un data center Tier III de plus de 1 000 To, avec une gamme complète de services cloud "
                              "sécurisés et évolutifs.",
@@ -172,8 +176,8 @@ class Command(BaseCommand):
                          "acteur stratégique au cœur du développement numérique en Guinée.",
             corps=corps(
                 section("Qui sommes-nous",
-                        "Grâce à son réseau de fibre optique de près de 4 500 km, la SOGEB connecte les 8 gouvernorats, "
-                        "les 33 préfectures ainsi que plus de 45 localités à forte importance régionale, facilitant "
+                        "Grâce à son réseau de fibre optique de 4 365 km, la SOGEB connecte les 10 régions, "
+                        "les 44 préfectures ainsi que plus de 45 localités à forte importance régionale, facilitant "
                         "l'accès aux services numériques sur l'ensemble du territoire.",
                         "Dotée d'équipements de transmission de dernière génération, la SOGEB garantit des performances "
                         "élevées, une grande fiabilité et une couverture étendue, répondant aux besoins croissants des "
@@ -190,15 +194,15 @@ class Command(BaseCommand):
         backbone = ajouter(accueil, InfrastructurePage(
             title="Backbone national", slug="backbone-national", show_in_menus=True,
             seo_title="Backbone national à fibre optique de Guinée – SOGEB",
-            search_description="Le Backbone national exploité par la SOGEB : près de 4 500 km de fibre optique, 62 points "
+            search_description="Le Backbone national exploité par la SOGEB : 4 365 km de fibre optique, 62 points "
                                "d'interconnexion et des liaisons vers six pays voisins.",
             introduction="Le Backbone national est le réseau de transport à fibre optique qui relie les grandes villes "
                          "de Guinée entre elles et aux pays voisins.",
             corps=corps(
                 ("chiffres", {"titre": "Le réseau en chiffres", "chiffres": [
-                    {"valeur": "4 500", "unite": "km", "libelle": "de fibre optique"},
-                    {"valeur": "8", "unite": "", "libelle": "gouvernorats"},
-                    {"valeur": "33", "unite": "", "libelle": "préfectures"},
+                    {"valeur": "4 365", "unite": "km", "libelle": "de fibre optique"},
+                    {"valeur": "10", "unite": "", "libelle": "régions"},
+                    {"valeur": "44", "unite": "", "libelle": "préfectures"},
                     {"valeur": "6", "unite": "", "libelle": "pays voisins interconnectés"}]}),
                 section("Une architecture redondante",
                         "L'infrastructure s'appuie sur une architecture en anneaux redondants (double anneau et "
@@ -271,7 +275,7 @@ class Command(BaseCommand):
             search_description="Coordonnées de la SOGEB et formulaire de contact pour toute demande d'information ou d'offre.",
             introduction="Pour toute demande d'information ou d'offre, contactez-nous par téléphone, par courriel ou "
                          "à l'aide du formulaire ci-dessous.",
-            to_address="", from_address="", subject="Nouveau message depuis le site SOGEB",
+            to_address=COURRIEL, from_address="", subject="Nouveau message depuis le site SOGEB",
         )
         accueil.add_child(instance=contact)
         champs = [
