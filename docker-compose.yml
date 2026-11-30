@@ -1,4 +1,4 @@
-# Site SOGEB : Nginx (porte d'entrée HTTPS) + application Wagtail + PostgreSQL
+# Site SOGEB : Nginx (porte d'entrée HTTPS) + application Wagtail + PostgreSQL + Redis (cache et sessions)
 # Lancement : docker compose up -d --build
 services:
   db:
@@ -13,20 +13,34 @@ services:
       interval: 10s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Cache uniquement : pas d'écriture sur disque, mémoire plafonnée, les clés les plus anciennes sont libérées
+    command: redis-server --save "" --appendonly no --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks: [interne]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+
   app:
     build: .
     restart: unless-stopped
     env_file: .env
     environment:
       MEDIA_ROOT: /app/media
+      REDIS_URL: redis://redis:6379/0
     volumes:
       - media:/app/media
       - static:/app/staticfiles_partage
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     # Copie les fichiers statiques vers le volume partagé avec Nginx, puis démarre Gunicorn
-    command: sh -c "cp -r /app/staticfiles/. /app/staticfiles_partage/ && gunicorn sogeb.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -"
+    command: sh -c "cp -r /app/staticfiles/. /app/staticfiles_partage/ && gunicorn sogeb.wsgi:application -c gunicorn.conf.py"
     networks: [interne]
 
   nginx:

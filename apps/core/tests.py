@@ -1,4 +1,6 @@
 """Tests de base : lancer avec « python manage.py test »."""
+import tempfile
+
 from django.contrib.auth.models import Group, User
 from django.core import mail
 from django.core.management import call_command
@@ -9,7 +11,12 @@ from wagtail.models import Page, Workflow
 from apps.contact.models import ContactPage
 
 
-@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", AXES_ENABLED=False)
+# Les images créées pendant les tests vont dans un dossier temporaire, pas dans media/
+MEDIA_TESTS = tempfile.mkdtemp(prefix="sogeb-tests-")
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", AXES_ENABLED=False,
+                   MEDIA_ROOT=MEDIA_TESTS)
 class SiteTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -30,6 +37,11 @@ class SiteTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).content.decode().count("<h1"), 1)
 
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+
     def test_formulaire_contact(self):
         page = ContactPage.objects.get()
         page.to_address = "communication@example.org"
@@ -46,6 +58,27 @@ class SiteTests(TestCase):
                                        "objet_de_la_demande": "Autre", "message": "spam", "site_web": "http://spam"})
         self.assertEqual(FormSubmission.objects.count(), 0)
 
+    def test_limite_envois_formulaire(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        donnees = {"nom_et_prenom": "Test", "courriel": "test@example.org",
+                   "objet_de_la_demande": "Demande d'information", "message": "Bonjour"}
+        with self.settings(CONTACT_LIMITE_ENVOIS=2):
+            codes = [self.client.post("/contact/", donnees).status_code for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+        self.assertEqual(FormSubmission.objects.count(), 2)
+        cache.clear()
+
+    def test_cache_mis_a_jour_apres_publication(self):
+        from apps.pages.models import StandardPage
+
+        self.assertContains(self.client.get("/"), "La SOGEB")
+        page = StandardPage.objects.get(slug="la-sogeb")
+        page.title = "Qui sommes-nous"
+        page.save_revision().publish()
+        self.assertContains(self.client.get("/"), "Qui sommes-nous")
+
     def test_roles_et_validation(self):
         self.assertTrue(Group.objects.filter(name="Éditeurs").exists())
         self.assertTrue(Group.objects.filter(name="Contributeurs").exists())
@@ -59,3 +92,88 @@ class SiteTests(TestCase):
         perms = page.permissions_for_user(user)
         self.assertTrue(perms.can_edit())
         self.assertFalse(perms.can_publish())
+
+    def test_missions_et_organigramme(self):
+        from apps.pages.models import OrganigrammePage
+
+        call_command("completer_sogeb", verbosity=0)  # relancer ne doit rien dupliquer
+        self.assertEqual(OrganigrammePage.objects.count(), 1)
+        self.assertEqual(self.client.get("/la-sogeb/missions/").status_code, 200)
+        organigramme = OrganigrammePage.objects.get()
+        self.assertTrue(organigramme.live)  # organigramme officiel transmis par la Direction
+        reponse = self.client.get("/la-sogeb/organigramme/")
+        self.assertContains(reponse, "Direction générale")
+        self.assertContains(reponse, "Direction technique")
+        self.assertContains(reponse, "<h1", count=1)
+
+    def test_chiffres_et_coordonnees_officiels(self):
+        from apps.core.contenu_officiel import COURRIEL
+
+        accueil = self.client.get("/").content.decode()
+        for attendu in ["4 365", "Société de Gestion et d'Exploitation du Backbone National", COURRIEL,
+                        "629 00 18 74", "tel:+224629001874"]:
+            with self.subTest(attendu=attendu):
+                self.assertIn(attendu, accueil)
+        for ancien in ["4 500", "gouvernorats", "33 préfectures"]:
+            for url in ["/", "/la-sogeb/", "/la-sogeb/missions/", "/backbone-national/"]:
+                with self.subTest(ancien=ancien, url=url):
+                    self.assertNotIn(ancien, self.client.get(url).content.decode())
+
+    def test_hierarchie_des_titres(self):
+        """Aucun niveau de titre sauté (h1 puis h3, par exemple) : exigence d'accessibilité."""
+        import re
+
+        for url in ["/", "/la-sogeb/", "/la-sogeb/missions/", "/la-sogeb/organigramme/", "/backbone-national/",
+                    "/data-center/", "/services/", "/services/liaisons-louees-nationales/", "/actualites/", "/contact/"]:
+            niveaux = [int(n) for n in re.findall(r"<h([1-6])", self.client.get(url).content.decode())]
+            with self.subTest(url=url):
+                self.assertEqual([(a, b) for a, b in zip(niveaux, niveaux[1:]) if b > a + 1], [])
+
+    def test_photo_du_siege(self):
+        from apps.pages.models import StandardPage
+
+        page = StandardPage.objects.get(slug="la-sogeb")
+        self.assertEqual(page.image.title, "Siège de la SOGEB")
+        self.assertContains(self.client.get("/la-sogeb/"), "bandeau__visuel")
+        page.image = None
+        page.save_revision().publish()
+        call_command("completer_sogeb", verbosity=0)  # retirée dans l'administration : on ne la remet pas
+        page.refresh_from_db()
+        self.assertIsNone(page.image)
+
+    def test_photos_du_data_center(self):
+        from apps.pages.models import InfrastructurePage
+
+        page = InfrastructurePage.objects.get(slug="data-center")
+        self.assertTrue(page.image.title.startswith("Allée des baies"))
+        galeries = [b for b in page.corps if b.block_type == "galerie"]
+        self.assertEqual(len(galeries), 1)
+        self.assertEqual(len(galeries[0].value["images"]), 4)
+        reponse = self.client.get("/data-center/")
+        self.assertContains(reponse, "Le data center en images")
+        self.assertNotContains(reponse, "HUAWEI")
+        call_command("completer_sogeb", verbosity=0)  # relancer ne duplique pas l'album
+        page.refresh_from_db()
+        self.assertEqual(len([b for b in page.corps if b.block_type == "galerie"]), 1)
+
+    def test_liens_infrastructures_du_pied_de_page(self):
+        accueil = self.client.get("/")
+        self.assertContains(accueil, 'href="/backbone-national/"')
+        self.assertContains(accueil, 'href="/data-center/"')
+        self.assertContains(accueil, 'href="/backbone-national/#interconnexions-internationales"')
+        self.assertContains(self.client.get("/backbone-national/"), 'id="interconnexions-internationales"')
+
+    def test_correction_des_anciennes_valeurs(self):
+        from apps.core.contenu_officiel import corriger_contenus
+        from apps.core.models import ChiffreCle
+        from apps.pages.models import StandardPage
+
+        page = StandardPage.objects.get(slug="la-sogeb")
+        page.introduction = "Près de 4 500 km reliant les 8 gouvernorats et les 33 préfectures."
+        page.save_revision().publish()
+        ChiffreCle.objects.filter(unite="km").update(valeur="4 500")
+        self.assertTrue(corriger_contenus())
+        page.refresh_from_db()
+        self.assertEqual(page.introduction, "4 365 km reliant les 10 régions et les 44 préfectures.")
+        self.assertEqual(ChiffreCle.objects.get(unite="km").valeur, "4 365")
+        self.assertEqual(corriger_contenus(), [])  # relancer ne change plus rien

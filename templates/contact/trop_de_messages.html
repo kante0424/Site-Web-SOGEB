@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Trop de messages envoyés – SOGEB{% endblock %}
+{% block content %}
+{% with c=settings.core.SiteSettings %}
+<section class="bandeau"><div class="conteneur conteneur--texte"><h1>Merci de patienter quelques minutes</h1><p class="bandeau__intro">Plusieurs messages ont déjà été envoyés depuis votre connexion. Pour éviter les abus, un nouvel envoi sera possible dans quelques minutes.{% if c.telephone_principal or c.email_contact %} Vous pouvez aussi nous joindre{% if c.telephone_principal %} au <a href="tel:{{ c.telephone_principal|cut:' ' }}">{{ c.telephone_principal }}</a>{% endif %}{% if c.email_contact %}{% if c.telephone_principal %} ou{% endif %} à <a href="mailto:{{ c.email_contact }}">{{ c.email_contact }}</a>{% endif %}.{% endif %}</p></div></section>
+{% endwith %}
+{% endblock %}

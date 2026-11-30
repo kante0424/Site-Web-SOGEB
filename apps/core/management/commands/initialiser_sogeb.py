@@ -8,6 +8,7 @@ officiels transmis par la Direction marketing et communication ; ils restent mod
 import json
 
 from django.contrib.auth.models import Group, Permission
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from wagtail.models import (
@@ -17,7 +18,9 @@ from wagtail.models import (
 
 from apps.actualites.models import NewsIndexPage
 from apps.contact.models import ContactPage, FormField
+from apps.core.contenu_officiel import COURRIEL, TELEPHONE
 from apps.core.models import ChiffreCle, SiteSettings, Valeur
+from apps.home.contenu_par_defaut import ACCROCHE, missions_stream
 from apps.home.models import HomePage
 from apps.medias.models import MediaPage
 from apps.pages.models import InfrastructurePage, StandardPage
@@ -38,8 +41,9 @@ def liste(titre, elements):
 
 
 CHIFFRES = [
-    ("4 500", "km", "de fibre optique"),
-    ("33", "", "préfectures raccordées"),
+    ("4 365", "km", "de fibre optique"),
+    ("44", "", "préfectures raccordées"),
+    ("+45", "", "localités d'importance économique"),
     ("62", "", "points d'interconnexion nationaux"),
     ("1 000", "To", "de stockage au data center"),
 ]
@@ -56,7 +60,7 @@ VALEURS = [
 SERVICES = [
     ("backbone", "Liaisons louées nationales", "liaisons-louees-nationales",
      "Des capacités de transmission point à point, de 50 Mbps à 200 Gbps, entre deux sites du territoire national.",
-     "Opérateurs de télécommunications, fournisseurs d'accès Internet, entités autorisées par l'ARPT",
+     "Opérateurs de télécommunications, FAI, entités autorisées par l'ARPT",
      [section("Le service",
               "Le service de liaisons louées nationales met à disposition des capacités de transmission de données "
               "entre deux sites géographiques de la République de Guinée, sur les infrastructures de transport à fibre "
@@ -69,21 +73,21 @@ SERVICES = [
       liste("Technologies", ["SDH (STM-1 à STM-64)", "DWDM jusqu'à 200 Gbps", "Ethernet / IP / MPLS"])]),
     ("backbone", "Capacité internationale et transit IP", "capacite-internationale-transit-ip",
      "Un accès à la capacité internationale et au transit IP grâce aux interconnexions transfrontalières du Backbone.",
-     "Opérateurs, fournisseurs d'accès Internet",
+     "Opérateurs, FAI",
      [section("Le service",
               "Le Backbone national est interconnecté aux réseaux des pays voisins : Guinée-Bissau, Sénégal, Mali, "
               "Côte d'Ivoire, Libéria et Sierra Leone. La SOGEB propose l'accès à la capacité internationale et le "
               "transit IP international aux opérateurs autorisés.")]),
     ("backbone", "Colocation et partage d'infrastructures", "colocation-partage-infrastructures",
      "L'hébergement d'équipements dans les sites techniques de la SOGEB et le partage d'infrastructures entre opérateurs.",
-     "Opérateurs, fournisseurs d'accès Internet",
+     "Opérateurs, FAI",
      [section("Le service",
               "La colocation d'interconnexion permet aux opérateurs d'installer leurs équipements dans les points "
               "d'interconnexion de la SOGEB, avec l'énergie sécurisée et la supervision du NOC. Le service de "
               "cross-connexion relie directement les équipements de deux opérateurs présents sur un même site.")]),
     ("datacenter", "Colocation de racks", "colocation-racks",
      "Des espaces sécurisés au data center Tier III pour héberger vos serveurs et équipements réseau.",
-     "Entreprises, institutions, opérateurs",
+     "Entreprises, institutions, opérateurs, FAI",
      [section("Le service",
               "Le data center SOGEB de niveau Tier III accueille les équipements de ses clients dans des salles "
               "sécurisées, avec une alimentation électrique redondante, le refroidissement des serveurs et un accès "
@@ -101,7 +105,7 @@ SERVICES = [
                                   "GED, GEC, CRM, CMS", "DNS", "Streaming"])]),
     ("datacenter", "Services managés SOC et NOC", "services-manages-soc-noc",
      "Supervision 24 h/24 et 7 j/7 de vos réseaux et protection de vos systèmes par nos équipes.",
-     "Entreprises, institutions, opérateurs",
+     "Entreprises, institutions, opérateurs, FAI",
      [section("Le service",
               "Le centre de supervision réseau (NOC) surveille en continu les liens, serveurs et équipements. "
               "Le centre de sécurité (SOC) contrôle le trafic et prévient les intrusions grâce à des pare-feu de "
@@ -130,13 +134,17 @@ class Command(BaseCommand):
         else:
             site = Site.objects.create(hostname="localhost", port=80, root_page=accueil, is_default_site=True, site_name="SOGEB")
 
-        SiteSettings.for_site(site).save()
+        reglages = SiteSettings.for_site(site)
+        reglages.telephone_principal = TELEPHONE
+        reglages.email_contact = COURRIEL
+        reglages.save()
         for i, (valeur, unite, libelle) in enumerate(CHIFFRES):
             ChiffreCle.objects.create(valeur=valeur, unite=unite, libelle=libelle, ordre=i)
         for i, (nom, description, icone) in enumerate(VALEURS):
             Valeur.objects.create(nom=nom, description=description, icone=icone, ordre=i)
 
         self.creer_roles(accueil)
+        call_command("completer_sogeb")
         self.stdout.write(self.style.SUCCESS("Site SOGEB initialisé."))
 
     # ------------------------------------------------------------------ pages
@@ -146,10 +154,11 @@ class Command(BaseCommand):
             seo_title="SOGEB – Backbone national à fibre optique et data center en Guinée",
             search_description="La SOGEB exploite le Backbone national à fibre optique et un data center Tier III "
                                "au service des opérateurs, entreprises et institutions de Guinée.",
-            accroche="L'infrastructure numérique nationale au service de la connectivité de la Guinée",
-            sous_titre="Près de 4 500 km de fibre optique et un data center Tier III pour transporter et héberger "
+            accroche=ACCROCHE,
+            missions=missions_stream(),
+            sous_titre="4 365 km de fibre optique et un data center Tier III pour transporter et héberger "
                        "les données des opérateurs, des entreprises et des institutions.",
-            backbone_texte="Un réseau de fibre optique qui relie les 8 gouvernorats, les 33 préfectures et plus de "
+            backbone_texte="Un réseau de fibre optique qui relie les 10 régions, les 44 préfectures et plus de "
                            "45 localités, interconnecté aux pays voisins.",
             datacenter_texte="Un data center Tier III de plus de 1 000 To, avec une gamme complète de services cloud "
                              "sécurisés et évolutifs.",
@@ -167,8 +176,8 @@ class Command(BaseCommand):
                          "acteur stratégique au cœur du développement numérique en Guinée.",
             corps=corps(
                 section("Qui sommes-nous",
-                        "Grâce à son réseau de fibre optique de près de 4 500 km, la SOGEB connecte les 8 gouvernorats, "
-                        "les 33 préfectures ainsi que plus de 45 localités à forte importance régionale, facilitant "
+                        "Grâce à son réseau de fibre optique de 4 365 km, la SOGEB connecte les 10 régions, "
+                        "les 44 préfectures ainsi que plus de 45 localités à forte importance régionale, facilitant "
                         "l'accès aux services numériques sur l'ensemble du territoire.",
                         "Dotée d'équipements de transmission de dernière génération, la SOGEB garantit des performances "
                         "élevées, une grande fiabilité et une couverture étendue, répondant aux besoins croissants des "
@@ -185,15 +194,15 @@ class Command(BaseCommand):
         backbone = ajouter(accueil, InfrastructurePage(
             title="Backbone national", slug="backbone-national", show_in_menus=True,
             seo_title="Backbone national à fibre optique de Guinée – SOGEB",
-            search_description="Le Backbone national exploité par la SOGEB : près de 4 500 km de fibre optique, 62 points "
+            search_description="Le Backbone national exploité par la SOGEB : 4 365 km de fibre optique, 62 points "
                                "d'interconnexion et des liaisons vers six pays voisins.",
             introduction="Le Backbone national est le réseau de transport à fibre optique qui relie les grandes villes "
                          "de Guinée entre elles et aux pays voisins.",
             corps=corps(
                 ("chiffres", {"titre": "Le réseau en chiffres", "chiffres": [
-                    {"valeur": "4 500", "unite": "km", "libelle": "de fibre optique"},
-                    {"valeur": "8", "unite": "", "libelle": "gouvernorats"},
-                    {"valeur": "33", "unite": "", "libelle": "préfectures"},
+                    {"valeur": "4 365", "unite": "km", "libelle": "de fibre optique"},
+                    {"valeur": "10", "unite": "", "libelle": "régions"},
+                    {"valeur": "44", "unite": "", "libelle": "préfectures"},
                     {"valeur": "6", "unite": "", "libelle": "pays voisins interconnectés"}]}),
                 section("Une architecture redondante",
                         "L'infrastructure s'appuie sur une architecture en anneaux redondants (double anneau et "
@@ -266,7 +275,7 @@ class Command(BaseCommand):
             search_description="Coordonnées de la SOGEB et formulaire de contact pour toute demande d'information ou d'offre.",
             introduction="Pour toute demande d'information ou d'offre, contactez-nous par téléphone, par courriel ou "
                          "à l'aide du formulaire ci-dessous.",
-            to_address="", from_address="", subject="Nouveau message depuis le site SOGEB",
+            to_address=COURRIEL, from_address="", subject="Nouveau message depuis le site SOGEB",
         )
         accueil.add_child(instance=contact)
         champs = [

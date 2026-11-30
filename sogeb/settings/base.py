@@ -80,12 +80,38 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "sogeb.wsgi.application"
 
-# Base de données : PostgreSQL via DATABASE_URL ; SQLite par défaut pour le développement
+# Base de données : PostgreSQL via DATABASE_URL ; SQLite par défaut pour le développement.
+# Connexions réutilisées (et vérifiées avant usage) pour tenir la charge sans en ouvrir une à chaque visite.
 DATABASES = {
     "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600, conn_health_checks=True
     )
 }
+if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
+    # SQLite (poste de développement, lien de démonstration) : plusieurs personnes peuvent lire et écrire en même
+    # temps sans erreur « database is locked » (journal WAL, attente jusqu'à 20 s, écritures sérialisées).
+    DATABASES["default"]["OPTIONS"] = {
+        "timeout": 20,
+        "transaction_mode": "IMMEDIATE",
+        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+    }
+
+# Cache : Redis en production (partagé entre tous les processus Gunicorn), mémoire locale sinon.
+# Il garde l'en-tête, le pied de page, les chiffres clés et les images redimensionnées, et sert aussi aux sessions.
+REDIS_URL = os.environ.get("REDIS_URL", "")
+if REDIS_URL:
+    CACHES = {
+        "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL,
+                    "KEY_PREFIX": "sogeb", "TIMEOUT": 600},
+        "renditions": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL,
+                       "KEY_PREFIX": "sogeb-img", "TIMEOUT": 86400},
+    }
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+else:
+    CACHES = {
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "sogeb", "TIMEOUT": 600},
+        "renditions": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "sogeb-img"},
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -111,6 +137,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 WAGTAIL_SITE_NAME = "SOGEB"
 WAGTAILADMIN_BASE_URL = os.environ.get("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 WAGTAIL_I18N_ENABLED = False  # version anglaise prévue en phase 2
+WAGTAIL_ENABLE_UPDATE_CHECK = False  # l'administration ne contacte pas de serveur extérieur
 WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]  # pas de SVG ni de GIF
 WAGTAILIMAGES_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
@@ -127,6 +154,16 @@ AXES_COOLOFF_TIME = 1
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
 
+# Formulaire de contact : au plus 5 messages par adresse IP toutes les 10 minutes (anti-abus)
+CONTACT_LIMITE_ENVOIS = 5
+CONTACT_FENETRE_SECONDES = 600
+
+# Sessions : déconnexion après 8 heures, cookies inaccessibles au JavaScript
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
 # Courriel (formulaire de contact, notifications de validation)
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
@@ -142,4 +179,9 @@ LOGGING = {
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
+    # Tentatives suspectes (hôte non autorisé, jeton CSRF invalide…) et blocages de connexion toujours journalisés
+    "loggers": {
+        "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
 }
