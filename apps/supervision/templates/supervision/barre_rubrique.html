@@ -1,0 +1,13 @@
+{% load sogeb_admin wagtailadmin_tags %}{% rubrique_admin as rubrique %}
+{% if rubrique %}
+<div class="sogeb-rubrique" role="region" aria-label="Où suis-je ?">
+  <a class="sogeb-rubrique__retour" href="{% url 'wagtailadmin_home' %}">{% icon name="arrow-left" %}<span>Tableau de bord</span></a>
+  {% if rubrique.titre %}
+  <div class="sogeb-rubrique__texte">
+    <strong>{{ rubrique.titre }}</strong>
+    <span>{{ rubrique.aide }}</span>
+  </div>
+  {% else %}<div class="sogeb-rubrique__texte"></div>{% endif %}
+  <a class="sogeb-rubrique__site" href="/" target="_blank" rel="noopener">{% icon name="view" %}<span>Voir le site</span></a>
+</div>
+{% endif %}

@@ -8,7 +8,7 @@
         <img src="{% static 'img/logo-sogeb.png' %}" alt="" width="48" height="48" loading="lazy">
         <span class="logo__texte"><strong>SOGEB</strong><small>Backbone National</small></span>
       </a>
-      <p class="pied__nom">Société de Gestion et d'Exploitation du Backbone National</p>
+      <p class="pied__nom">{{ c.nom_complet }}</p>
       {% if c.signature %}<p class="pied__signature">{{ c.signature }}</p>{% endif %}
       {% if c.facebook or c.instagram or c.linkedin %}
       <ul class="pied__reseaux" aria-label="Réseaux sociaux">
@@ -28,9 +28,9 @@
       <h2 class="pied__titre">Infrastructures</h2>
       <ul class="pied__liste">
         {% infrastructures as infras %}
-        {% for p in infras %}{% if p.slug == "backbone-national" %}<li><a href="{% pageurl p %}">Backbone national à fibre optique</a></li>{% endif %}{% endfor %}
-        {% for p in infras %}{% if p.slug == "data-center" %}<li><a href="{% pageurl p %}">Data center Tier III</a></li>{% endif %}{% endfor %}
-        {% for p in infras %}{% if p.slug == "backbone-national" %}<li><a href="{% pageurl p %}#interconnexions-internationales">Interconnexions régionales</a></li>{% endif %}{% endfor %}
+        {% for p in infras %}{% if p.slug == "backbone-national" %}<li><a href="{% pageurl p %}">{{ c.pied_backbone }}</a></li>{% endif %}{% endfor %}
+        {% for p in infras %}{% if p.slug == "data-center" %}<li><a href="{% pageurl p %}">{{ c.pied_datacenter }}</a></li>{% endif %}{% endfor %}
+        {% for p in infras %}{% if p.slug == "backbone-national" %}<li><a href="{% pageurl p %}#interconnexions-internationales">{{ c.pied_interconnexions }}</a></li>{% endif %}{% endfor %}
       </ul>
     </div>
     <div>
@@ -47,7 +47,7 @@
   </div>
   <div class="pied__bas">
     <div class="conteneur pied__bas-inner">
-      <span>© {% now "Y" %} SOGEB S.A · Tous droits réservés</span>
+      <span>© {% now "Y" %} {{ c.droits }}</span>
       <span class="pied__legal">{% if racine %}{% for p in racine.get_children.live %}{% if p.slug == "mentions-legales" or p.slug == "confidentialite" %}<a href="{% pageurl p %}">{{ p.title }}</a>{% endif %}{% endfor %}{% endif %}</span>
     </div>
   </div>

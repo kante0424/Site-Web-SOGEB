@@ -105,3 +105,27 @@ def panneaux_accueil(request, panels):
     panels[:0] = [PanneauRaccourcis(), PanneauEtatDuSite()]
     panels.append(PanneauAide())
 
+
+
+@hooks.register("register_admin_menu_item")
+def menu_tableau_de_bord():
+    return MenuItem("Tableau de bord", reverse("wagtailadmin_home"), icon_name="home", order=1)
+
+
+# Libellés plus parlants que ceux de Wagtail, et menu allégé selon le rôle
+LIBELLES_MENU = {"snippets": "Chiffres et valeurs", "forms": "Messages reçus", "images": "Photos et images"}
+
+
+@hooks.register("construct_main_menu")
+def menu_simplifie(request, menu_items):
+    dssi = views.peut_voir(request.user)
+    garder = []
+    for item in menu_items:
+        if item.name == "help":  # « Nouveautés de Wagtail » : sans intérêt pour les équipes
+            continue
+        if item.name == "reports" and not dssi:
+            continue
+        if item.name in LIBELLES_MENU:
+            item.label = LIBELLES_MENU[item.name]
+        garder.append(item)
+    menu_items[:] = garder

@@ -14,17 +14,17 @@
       <div class="hero__actions">
         {% if page.bouton_page %}<a class="bouton bouton--or" href="{% pageurl page.bouton_page %}">{{ page.bouton_texte }} {% icone "fleche" 18 %}</a>
         {% elif page_services %}<a class="bouton bouton--or" href="{% pageurl page_services %}">{{ page.bouton_texte }} {% icone "fleche" 18 %}</a>{% endif %}
-        {% if page.backbone_page %}<a class="bouton bouton--fantome" href="{% pageurl page.backbone_page %}">Le Backbone national</a>{% endif %}
+        {% if page.backbone_page and page.bouton_secondaire %}<a class="bouton bouton--fantome" href="{% pageurl page.backbone_page %}">{{ page.bouton_secondaire }}</a>{% endif %}
       </div>
+      {% if points_confiance %}
       <ul class="hero__confiance">
-        <li>{% icone "bouclier" 18 %}Infrastructure publique</li>
-        <li>{% icone "globe" 18 %}Couverture nationale</li>
-        <li>{% icone "activite" 18 %}Supervision 24h/24</li>
+        {% for p in points_confiance %}<li>{% cycle "bouclier" "globe" "activite" as ic silent %}{% icone ic 18 %}{{ p }}</li>{% endfor %}
       </ul>
+      {% endif %}
     </div>
     <figure class="carte-reseau">
       <figcaption class="carte-reseau__entete">
-        <span>Réseau Backbone – vue d'ensemble</span>
+        <span>{{ page.carte_titre }}</span>
         <span class="carte-reseau__direct"><span class="point-pulse" aria-hidden="true"></span>Schéma illustratif</span>
       </figcaption>
       {% include "includes/carte_guinee.html" %}
@@ -57,7 +57,7 @@
         {% else %}{% include "includes/illustration.html" with nom="datacenter" %}{% endif %}
       </figure>
       <figure class="visuel visuel--secondaire" aria-hidden="true">{% include "includes/illustration.html" with nom="fibre" %}</figure>
-      <div class="presentation__badge"><strong>Tier III</strong><span>Data center national</span></div>
+      {% if page.badge_titre %}<div class="presentation__badge"><strong>{{ page.badge_titre }}</strong>{% if page.badge_texte %}<span>{{ page.badge_texte }}</span>{% endif %}</div>{% endif %}
     </div>
     <div class="presentation__texte">
       <p class="surtitre surtitre--vert">Qui sommes-nous</p>
@@ -79,7 +79,7 @@
 <section class="section section--teinte">
   <div class="conteneur">
     <header class="section__entete">
-      <h2 class="section__titre">Nos missions</h2>
+      <h2 class="section__titre">{{ page.missions_titre }}</h2>
     </header>
     <div class="grille grille--4">
       {% for bloc in page.missions %}
@@ -98,7 +98,7 @@
 <section class="section">
   <div class="conteneur">
     <header class="section__entete">
-      <h2 class="section__titre">Transport &amp; hébergement de données</h2>
+      <h2 class="section__titre">{{ page.piliers_titre }}</h2>
     </header>
     <div class="grille grille--2">
       <article class="carte carte--pilier anime">
@@ -136,8 +136,8 @@
   <div class="conteneur">
     <header class="section__entete section__entete--ligne">
       <div>
-        <h2 class="section__titre">Nos services</h2>
-        <p class="section__intro">Des solutions pour les opérateurs, les FAI, les entreprises et les institutions.</p>
+        <h2 class="section__titre">{{ page.services_titre }}</h2>
+        {% if page.services_intro %}<p class="section__intro">{{ page.services_intro }}</p>{% endif %}
       </div>
       {% if page_services %}<a class="lien-fleche" href="{% pageurl page_services %}">Tous les services {% icone "fleche" 16 %}</a>{% endif %}
     </header>
@@ -165,9 +165,9 @@
   <div class="conteneur">
     <div class="bande-appel anime">
       <div class="bande-appel__texte">
-        <h2>Un projet de connectivité ou d'hébergement ?</h2>
-        <p>Nos équipes étudient votre besoin et vous proposent une offre adaptée. Tarifs sur demande.</p>
-        {% if page_contact %}<a class="bouton bouton--or" href="{% pageurl page_contact %}">Nous contacter {% icone "fleche" 18 %}</a>{% endif %}
+        <h2>{{ page.appel_titre }}</h2>
+        {% if page.appel_texte %}<p>{{ page.appel_texte }}</p>{% endif %}
+        {% if page_contact %}<a class="bouton bouton--or" href="{% pageurl page_contact %}">{{ page.appel_bouton }} {% icone "fleche" 18 %}</a>{% endif %}
       </div>
       {% if c.telephone_principal or c.email_contact or c.adresse %}
       <ul class="bande-appel__tuiles">

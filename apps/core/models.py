@@ -1,6 +1,6 @@
 """Informations saisies une seule fois et affichées sur tout le site."""
 from django.db import models
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.snippets.models import register_snippet
 
@@ -12,7 +12,20 @@ VISION = ("Leader du transport des données en République de Guinée, notre vis
 
 @register_setting(icon="site")
 class SiteSettings(BaseSiteSetting):
-    signature = models.CharField(max_length=120, default="Transport & Hébergement de données")
+    nom_complet = models.CharField("Nom complet de l'entreprise", max_length=120,
+                                   default="Société de Gestion et d'Exploitation du Backbone National",
+                                   help_text="Affiché à côté du logo et dans le pied de page.")
+    mention_haut = models.CharField("Mention en haut de page", max_length=100,
+                                    default="République de Guinée · Site officiel de la SOGEB",
+                                    help_text="Petite ligne tout en haut, sur fond vert foncé.")
+    signature = models.CharField(max_length=120, default="Transport & Hébergement de données",
+                                 help_text="Slogan doré dans le pied de page.")
+    pied_backbone = models.CharField("Lien Backbone", max_length=80, default="Backbone national à fibre optique")
+    pied_datacenter = models.CharField("Lien Data center", max_length=80, default="Data center Tier III")
+    pied_interconnexions = models.CharField("Lien Interconnexions", max_length=80, default="Interconnexions régionales",
+                                            help_text="Mène à la liste des pays voisins sur la page Backbone.")
+    droits = models.CharField("Mention de droits", max_length=100, default="SOGEB S.A · Tous droits réservés",
+                              help_text="Précédée automatiquement de « © » et de l'année.")
     adresse = models.TextField("Adresse du siège", blank=True)
     telephone_principal = models.CharField("Téléphone principal", max_length=40, blank=True)
     telephone_secondaire = models.CharField("Téléphone secondaire", max_length=40, blank=True)
@@ -27,16 +40,22 @@ class SiteSettings(BaseSiteSetting):
         help_text="Affichée avec la vision et les valeurs sur l'accueil et la page « La SOGEB ».")
     vision = models.TextField("Notre vision", blank=True, default=VISION)
 
-    panels = [
-        FieldPanel("signature"),
-        MultiFieldPanel(
-            [FieldPanel("adresse"), FieldPanel("telephone_principal"), FieldPanel("telephone_secondaire"),
-             FieldPanel("email_contact"), FieldPanel("horaires"), FieldPanel("lien_carte")],
-            heading="Coordonnées officielles",
-        ),
-        MultiFieldPanel([FieldPanel("mission"), FieldPanel("vision")], heading="Mission et vision"),
-        MultiFieldPanel([FieldPanel("facebook"), FieldPanel("instagram"), FieldPanel("linkedin")], heading="Réseaux sociaux"),
-    ]
+    edit_handler = TabbedInterface([
+        ObjectList([
+            MultiFieldPanel(
+                [FieldPanel("adresse"), FieldPanel("telephone_principal"), FieldPanel("telephone_secondaire"),
+                 FieldPanel("email_contact"), FieldPanel("horaires"), FieldPanel("lien_carte")],
+                heading="Coordonnées officielles"),
+            MultiFieldPanel([FieldPanel("facebook"), FieldPanel("instagram"), FieldPanel("linkedin")],
+                            heading="Réseaux sociaux", help_text="Vide : l'icône n'est pas affichée."),
+        ], heading="Coordonnées"),
+        ObjectList([
+            MultiFieldPanel([FieldPanel("nom_complet"), FieldPanel("mention_haut")], heading="En-tête"),
+            MultiFieldPanel([FieldPanel("signature"), FieldPanel("pied_backbone"), FieldPanel("pied_datacenter"),
+                             FieldPanel("pied_interconnexions"), FieldPanel("droits")], heading="Pied de page"),
+        ], heading="En-tête et pied de page"),
+        ObjectList([FieldPanel("mission"), FieldPanel("vision")], heading="Mission et vision"),
+    ])
 
     class Meta:
         verbose_name = "Paramètres du site"

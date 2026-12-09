@@ -113,7 +113,9 @@ class SiteTests(TestCase):
     def test_chiffres_et_coordonnees_officiels(self):
         from apps.core.contenu_officiel import COURRIEL
 
-        accueil = self.client.get("/").content.decode()
+        import html
+
+        accueil = html.unescape(self.client.get("/").content.decode())
         for attendu in ["4 365", "Société de Gestion et d'Exploitation du Backbone National", COURRIEL,
                         "629 00 18 74", "tel:+224629001874"]:
             with self.subTest(attendu=attendu):

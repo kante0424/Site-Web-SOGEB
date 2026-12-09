@@ -101,3 +101,16 @@ a.sogeb-compteur:hover, a.sogeb-compteur:focus-visible { border-color: var(--w-c
 .sogeb-aide ol { margin: .5rem 0 0 1.2rem; display: grid; gap: .3rem; font-size: .92rem; }
 
 @media (max-width: 800px) { .sogeb-compteurs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- Bandeau « où suis-je ? » en haut de chaque rubrique ---- */
+.sogeb-rubrique { display: flex; align-items: center; gap: 1rem 1.4rem; flex-wrap: wrap; margin: 0; padding: .7rem clamp(1rem, 3vw, 2.5rem); background: linear-gradient(90deg, rgba(13, 149, 65, .10), rgba(246, 189, 55, .08)); border-bottom: 1px solid var(--w-color-border-furniture); }
+.sogeb-rubrique__retour, .sogeb-rubrique__site { flex: none; display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .85rem; border-radius: 999px; font-weight: 600; font-size: .88rem; text-decoration: none; transition: background-color .15s, transform .15s; }
+.sogeb-rubrique__retour { background: var(--w-color-primary); color: #fff; }
+.sogeb-rubrique__retour:hover, .sogeb-rubrique__retour:focus-visible { background: var(--w-color-secondary); color: #fff; transform: translateX(-2px); }
+.sogeb-rubrique__site { border: 1px solid var(--w-color-border-furniture); color: var(--w-color-text-label); background: var(--w-color-surface-page); }
+.sogeb-rubrique__site:hover { border-color: var(--w-color-secondary); color: var(--w-color-secondary); }
+.sogeb-rubrique .icon { width: 1rem; height: 1rem; }
+.sogeb-rubrique__texte { flex: 1 1 20rem; display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.sogeb-rubrique__texte strong { font-size: .98rem; }
+.sogeb-rubrique__texte span { font-size: .84rem; color: var(--w-color-text-meta); line-height: 1.4; }
+@media (max-width: 700px) { .sogeb-rubrique__site span { display: none; } }
