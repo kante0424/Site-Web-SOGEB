@@ -6,18 +6,34 @@
   <div class="conteneur">
     <div class="organigramme">
       <div class="organigramme__sommet">
+        {% if page.ca_afficher %}
+        <div class="entite entite--ca anime">
+          <span class="entite__avatar entite__avatar--ca">{% icone "institution" 26 %}</span>
+          <span class="entite__texte"><strong>{{ page.ca_intitule }}</strong>{% if page.ca_responsable %}<span>{{ page.ca_responsable }}</span>{% endif %}</span>
+        </div>
+        <span class="organigramme__tronc" aria-hidden="true"></span>
+        {% endif %}
         <div class="entite entite--dg anime">
-          <span class="entite__avatar">{% if page.dg_photo %}{% image page.dg_photo fill-160x160 alt="" %}{% else %}{% icone "institution" 30 %}{% endif %}</span>
+          <span class="entite__avatar">{% if page.dg_photo %}{% image page.dg_photo fill-160x160 alt="" %}{% else %}{% icone "batiment" 30 %}{% endif %}</span>
           <span class="entite__texte"><strong>{{ page.dg_intitule }}</strong>{% if page.dg_responsable %}<span>{{ page.dg_responsable }}</span>{% endif %}</span>
         </div>
         {% if page.rattachements %}
-        <ul class="organigramme__rattachements">
-          {% for b in page.rattachements %}
-          <li class="entite entite--rattachee anime">
-            <span class="entite__texte"><strong>{{ b.value.intitule }}{% if b.value.sigle %} ({{ b.value.sigle }}){% endif %}</strong>{% if b.value.responsable %}<span>{{ b.value.responsable }}</span>{% endif %}</span>
-          </li>
-          {% endfor %}
-        </ul>
+        {# Entités rattachées de part et d'autre du trait qui descend de la Direction générale #}
+        <div class="organigramme__appuis">
+          <ul class="organigramme__appuis-cote organigramme__appuis-cote--gauche">
+            {% for b in page.rattachements %}{% if forloop.counter|divisibleby:2 is False %}
+            <li class="entite entite--rattachee anime"><span class="entite__texte"><strong>{{ b.value.intitule }}{% if b.value.sigle %} ({{ b.value.sigle }}){% endif %}</strong>{% if b.value.responsable %}<span>{{ b.value.responsable }}</span>{% endif %}</span></li>
+            {% endif %}{% endfor %}
+          </ul>
+          <span class="organigramme__appuis-tronc" aria-hidden="true"></span>
+          <ul class="organigramme__appuis-cote organigramme__appuis-cote--droite">
+            {% for b in page.rattachements %}{% if forloop.counter|divisibleby:2 %}
+            <li class="entite entite--rattachee anime"><span class="entite__texte"><strong>{{ b.value.intitule }}{% if b.value.sigle %} ({{ b.value.sigle }}){% endif %}</strong>{% if b.value.responsable %}<span>{{ b.value.responsable }}</span>{% endif %}</span></li>
+            {% endif %}{% endfor %}
+          </ul>
+        </div>
+        {% else %}
+        <span class="organigramme__tronc" aria-hidden="true"></span>
         {% endif %}
       </div>
       {% if page.directions %}

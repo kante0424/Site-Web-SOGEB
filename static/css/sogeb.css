@@ -175,14 +175,20 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-reseau__legende { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; padding: .7rem .3rem 0; border-top: 1px solid var(--ligne); font-size: .75rem; color: var(--encre-2); }
 .carte-reseau__legende span { display: inline-flex; align-items: center; gap: .45rem; }
 .legende { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--vert-700); }
-.legende--inter { background: repeating-linear-gradient(90deg, #8aa596 0 4px, transparent 4px 7px); }
+.legende--inter { height: 4px; background: var(--or-500); box-shadow: 0 0 0 .5px rgba(122, 86, 0, .5); }
 .legende--ville { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--vert-600); }
 
 /* ---------- Carte de Guinée (SVG) ---------- */
-.carte-guinee { display: block; width: 100%; height: auto; overflow: visible; }
+.carte-guinee { display: block; width: 100%; height: auto; background: #eef5fa; border-radius: 10px; }
+.carte-guinee__voisins path { fill: #f4f6f5; stroke: #c3ccc7; stroke-width: 1.2; stroke-linejoin: round; }
+.carte-guinee__voisins-noms text { fill: #8f9c95; font: 700 15px var(--police); letter-spacing: .14em; text-transform: uppercase; }
+.carte-guinee__voisins-noms text.ocean { fill: #9db4c4; font-style: italic; font-weight: 600; letter-spacing: .08em; text-transform: none; }
 .carte-guinee__pays { fill: #cfeedb; stroke: var(--vert-600); stroke-width: 1.8; stroke-linejoin: round; }
-.carte-guinee__international path { fill: none; stroke: #8aa596; stroke-width: 1.6; stroke-dasharray: 5 6; opacity: .9; }
-.carte-guinee__international-noms text { fill: #6b8577; font: 600 15px var(--police); letter-spacing: .02em; }
+/* Extensions internationales : or de la charte, liseré sombre pour rester lisible sur fond clair */
+.carte-guinee__international path { fill: none; stroke: var(--or-500); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px rgba(122, 86, 0, .55)); }
+.carte-guinee__international path.cable { stroke-dasharray: 9 7; }
+.carte-guinee__international-points circle { fill: var(--or-500); stroke: #fff; stroke-width: 2.2; }
+.carte-guinee__international-noms text { fill: #7a5600; font: 700 15px var(--police); paint-order: stroke; stroke: rgba(255, 255, 255, .9); stroke-width: 4px; stroke-linejoin: round; }
 .carte-guinee__liens path { fill: none; stroke: var(--vert-700); stroke-width: 2.4; stroke-linecap: round; opacity: .95; }
 .carte-guinee__flux path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 22; opacity: .9; animation: flux 2.2s linear infinite; animation-delay: calc(var(--j, 0) * -.4s); }
 @keyframes flux { to { stroke-dashoffset: -52; } }
@@ -193,14 +199,22 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee__noms text { fill: var(--vert-900); font: 700 17px var(--police); paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 4px; stroke-linejoin: round; }
 
 /* Animation du tracé : uniquement si le script a préparé la carte (voir animations.js) */
-.carte-guinee--attente .carte-guinee__liens path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.carte-guinee--attente .carte-guinee__liens path,
+.carte-guinee--attente .carte-guinee__international path:not(.cable) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.carte-guinee--attente .carte-guinee__international path.cable { opacity: 0; }
 .carte-guinee--attente .carte-guinee__villes circle,
 .carte-guinee--attente .carte-guinee__noms text,
+.carte-guinee--attente .carte-guinee__international-points circle,
+.carte-guinee--attente .carte-guinee__international-noms text,
 .carte-guinee--attente .carte-guinee__flux path { opacity: 0; }
 .carte-guinee--animee .carte-guinee__liens path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace .9s cubic-bezier(.45, 0, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 55ms + .2s); }
 .carte-guinee--animee .carte-guinee__villes circle { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--k, 0) * 55ms + .1s); }
 .carte-guinee--animee .carte-guinee__villes circle.hub { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both, hub 2.4s ease-out 1s infinite; }
 .carte-guinee--animee .carte-guinee__noms text { animation: fondu .6s ease-out both; animation-delay: 1.6s; }
+.carte-guinee--animee .carte-guinee__international path:not(.cable) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace 1s cubic-bezier(.45, 0, .2, 1) forwards; animation-delay: calc(var(--n, 0) * 120ms + 2.4s); }
+.carte-guinee--animee .carte-guinee__international path.cable { animation: fondu .8s ease-out 3.2s both; }
+.carte-guinee--animee .carte-guinee__international-points circle { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--n, 0) * 120ms + 3.2s); }
+.carte-guinee--animee .carte-guinee__international-noms text { animation: fondu .6s ease-out 3.6s both; }
 .carte-guinee--animee .carte-guinee__flux path { animation: fondu-flux .8s ease-out 2.8s both, flux 2.2s linear 2.8s infinite; }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes apparition-point { from { opacity: 0; transform: scale(0); } }
@@ -291,6 +305,11 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .valeur > span:last-child { display: flex; flex-direction: column; gap: .2rem; }
 .valeur strong { font-family: var(--titres); font-size: 1.4rem; text-transform: uppercase; color: var(--vert-900); }
 .valeur span span { font-size: .92rem; }
+/* Accueil : valeurs en une ligne, sans description (détail sur la page « La SOGEB ») */
+.valeurs--compact { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .9rem; }
+.valeurs--compact .valeur { flex-direction: column; align-items: center; text-align: center; gap: .7rem; padding: 1.3rem .8rem 1.1rem; }
+.valeurs--compact .valeur .tuile-icone { width: 46px; height: 46px; }
+.valeurs--compact .valeur strong { font-size: 1.12rem; line-height: 1.15; }
 .valeur--passion { --c1: #b3101f; --c2: #f0533e; --fond-c: #fdf0ef; }
 .valeur--disponibilite { --c1: #0d9541; --c2: #3cc27a; --fond-c: #eefaf2; }
 .valeur--rapidite { --c1: #b7790a; --c2: #f9c64d; --fond-c: #fef8e7; }
@@ -476,8 +495,8 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 
 /* ---------- Organigramme ---------- */
 .organigramme { display: flex; flex-direction: column; align-items: center; }
-.organigramme__sommet { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; position: relative; padding-bottom: 2.4rem; width: 100%; }
-.organigramme__sommet::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 2px; height: 2.4rem; background: var(--vert-600); }
+.organigramme__sommet { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.organigramme__tronc { display: block; width: 2px; height: 2.2rem; background: var(--vert-600); }
 .entite { display: flex; align-items: center; gap: 1rem; background: #fff; border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 1rem 1.3rem; }
 .entite__texte { display: flex; flex-direction: column; line-height: 1.3; }
 .entite__texte strong { font-family: var(--titres); font-size: 1.3rem; text-transform: uppercase; color: var(--vert-900); }
@@ -485,16 +504,30 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .entite__avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--or-500); color: var(--vert-900); }
 .entite__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .entite__avatar--petit { width: 48px; height: 48px; background: var(--vert-100); color: var(--vert-700); }
+/* Conseil d'administration : au sommet, sobre, liseré or */
+.entite--ca, .entite--dg { min-width: min(100%, 380px); justify-content: center; }
+.entite--ca { border: 2px solid var(--or-500); background: #fffdf6; padding: 1rem 1.8rem 1rem 1.1rem; box-shadow: 0 10px 30px -18px rgba(122, 86, 0, .45); }
+.entite__avatar--ca { width: 54px; height: 54px; background: var(--or-100); color: #8a5d05; }
+.entite--ca strong { font-size: 1.45rem; }
 .entite--dg { background: linear-gradient(135deg, var(--vert-900), var(--vert-700)); border: 0; padding: 1.3rem 2rem 1.3rem 1.3rem; box-shadow: var(--ombre-forte); }
 .entite--dg strong { color: #fff; font-size: 1.6rem; }
 .entite--dg .entite__texte > span { color: #cfe6d8; }
-.organigramme__rattachements { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
-.entite--rattachee { border-style: dashed; border-color: #b8cbbf; padding: .7rem 1.1rem; }
+/* Entités rattachées à la DG, de part et d'autre du tronc */
+.organigramme__appuis { display: grid; grid-template-columns: 1fr 2px 1fr; width: 100%; max-width: 860px; }
+.organigramme__appuis-tronc { background: var(--vert-600); min-height: 4.4rem; }
+.organigramme__appuis-cote { list-style: none; margin: 0; padding: 1.1rem 0; display: flex; flex-direction: column; gap: .7rem; justify-content: center; }
+.organigramme__appuis-cote--gauche { align-items: flex-end; }
+.organigramme__appuis-cote--droite { align-items: flex-start; }
+.entite--rattachee { position: relative; border-style: dashed; border-color: #b8cbbf; padding: .7rem 1.1rem; }
 .entite--rattachee strong { font-size: 1.05rem; }
-.organigramme__directions { list-style: none; margin: 0; padding: 2.4rem 0 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem; position: relative; border-top: 2px solid var(--vert-600); }
-.direction { position: relative; background: #fff; border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 1.2rem 1.2rem 1.3rem; transition: transform .25s, box-shadow .25s; }
-.direction::before { content: ""; position: absolute; top: calc(-2.4rem - 4px); left: 50%; width: 2px; height: 2.4rem; background: var(--vert-600); }
-
+.organigramme__appuis-cote--gauche .entite--rattachee { margin-right: 1.6rem; }
+.organigramme__appuis-cote--droite .entite--rattachee { margin-left: 1.6rem; }
+.organigramme__appuis-cote .entite--rattachee::after { content: ""; position: absolute; top: 50%; width: 1.6rem; border-top: 2px dashed #9fbcab; }
+.organigramme__appuis-cote--gauche .entite--rattachee::after { left: 100%; }
+.organigramme__appuis-cote--droite .entite--rattachee::after { right: 100%; }
+.organigramme__directions { --colonnes: 4; list-style: none; margin: 0; padding: 2rem 0 0; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; position: relative; border-top: 2px solid var(--vert-600); }
+.direction { flex: 0 0 calc((100% - (var(--colonnes) - 1) * 1.2rem) / var(--colonnes)); position: relative; background: #fff; border: 1px solid var(--ligne); border-top: 3px solid var(--vert-600); border-radius: var(--rayon); padding: 1.2rem 1.2rem 1.3rem; transition: transform .25s, box-shadow .25s; }
+.direction:hover { transform: translateY(-4px); box-shadow: var(--ombre-forte); }
 .direction__entete { display: flex; gap: .9rem; align-items: center; }
 .direction__entete strong { font-size: 1.15rem; }
 .direction__sigle { display: inline-block; width: fit-content; font-size: .7rem; font-weight: 700; letter-spacing: .08em; background: var(--or-100); color: #8a5d05; padding: .1rem .45rem; border-radius: 4px; margin-bottom: .2rem; }
@@ -513,11 +546,14 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
   .presentation__visuel { padding: 0 1rem 2rem 0; }
   .presentation__badge { left: .6rem; bottom: .6rem; padding: .6rem .9rem; }
   .presentation__badge strong { font-size: 1.5rem; }
-  .organigramme__directions { border-top: 0; padding-top: 0; }
-  .direction::before { display: none; }
-  .organigramme__sommet::after { display: none; }
-  .organigramme__sommet { padding-bottom: 1.4rem; }
-  .entite--dg { width: 100%; }
+  .organigramme__directions { --colonnes: 1; border-top: 0; padding-top: 1.2rem; }
+  .organigramme__appuis { grid-template-columns: 1fr; }
+  .organigramme__appuis-tronc { display: none; }
+  .organigramme__appuis-cote { padding: .7rem 0 0; align-items: stretch !important; }
+  .organigramme__appuis-cote--droite { padding-bottom: .4rem; }
+  .organigramme__appuis-cote .entite--rattachee { margin: 0 !important; }
+  .organigramme__appuis-cote .entite--rattachee::after { display: none; }
+  .entite--ca, .entite--dg { width: 100%; }
 }
 
 /* ---------- Apparition des cartes au défilement (préparée par animations.js) ---------- */
@@ -527,6 +563,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 /* ---------- Écrans moyens et petits ---------- */
 @media (max-width: 1080px) {
   .grille--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .organigramme__directions { --colonnes: 2; }
 }
 @media (max-width: 960px) {
   .hero__grille { grid-template-columns: 1fr; padding-bottom: 6rem; }
@@ -534,6 +571,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
   .carte-reseau { max-width: 620px; width: 100%; justify-self: center; }
   .grille--3, .grille-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .valeurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .valeurs--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .chiffres--carte { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.4rem; }
   .chiffres--carte li:nth-child(odd) { border-left: 0; }
   .chiffres--carte li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -544,6 +582,8 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 @media (max-width: 620px) {
   body { font-size: .97rem; }
   .grille--2, .grille--3, .grille--4, .grille-cartes, .valeurs { grid-template-columns: 1fr; }
+  .valeurs--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carte-reseau__entete { flex-wrap: wrap; gap: .3rem 1rem; }
   .hero__actions .bouton { flex: 1 1 100%; justify-content: center; }
   .chiffres--carte { padding: 1.3rem .25rem; }
   .chiffres--carte li { padding: .2rem 1rem; }
@@ -553,7 +593,8 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
   .logo__texte strong { font-size: 1.45rem; }
   .logo__texte--complet small { max-width: 12.5rem; font-size: .56rem; letter-spacing: .04em; }
   .carte-guinee__noms text { font-size: 22px; }
-  .carte-guinee__international-noms text { font-size: 19px; }
+  .carte-guinee__international-noms text { font-size: 20px; }
+  .carte-guinee__voisins-noms text { font-size: 19px; }
 }
 
 /* ---------- Mouvement réduit : tout s'affiche immédiatement, sans animation ---------- */

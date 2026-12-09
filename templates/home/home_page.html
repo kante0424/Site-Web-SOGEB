@@ -30,7 +30,7 @@
       {% include "includes/carte_guinee.html" %}
       <div class="carte-reseau__legende" aria-hidden="true">
         <span><i class="legende legende--nationale"></i>Liaison nationale</span>
-        <span><i class="legende legende--inter"></i>Interconnexion</span>
+        <span><i class="legende legende--inter"></i>Extension internationale</span>
         <span><i class="legende legende--ville"></i>Chef-lieu</span>
       </div>
     </figure>
@@ -159,21 +159,7 @@
 </section>
 {% endif %}
 
-{% include "includes/valeurs.html" %}
-
-{% if page_services %}
-<section class="section section--compacte">
-  <div class="conteneur profils">
-    <h2 class="profils__titre">Accès par profil</h2>
-    <ul class="profils__liste">
-      <li><a href="{% pageurl page_services %}">{% icone "antenne" 18 %}Opérateurs télécoms</a></li>
-      <li><a href="{% pageurl page_services %}">{% icone "wifi" 18 %}Fournisseurs d'accès</a></li>
-      <li><a href="{% pageurl page_services %}">{% icone "batiment" 18 %}Entreprises</a></li>
-      <li><a href="{% pageurl page_services %}">{% icone "institution" 18 %}Institutions</a></li>
-    </ul>
-  </div>
-</section>
-{% endif %}
+{% include "includes/valeurs.html" with compact=True %}
 
 <section class="section section--appel">
   <div class="conteneur">

@@ -2,6 +2,9 @@
 Génère templates/includes/carte_guinee.html : carte SVG simplifiée de la Guinée,
 avec les chefs-lieux de préfecture et des liaisons stylisées du Backbone.
 
+Les pays voisins sont dessinés en fond et les extensions internationales du réseau y sont prolongées
+en jaune (or de la charte) jusqu'aux grandes villes frontalières ou capitales.
+
 Les liaisons sont une représentation schématique (villes et axes), pas le tracé réel du réseau :
 aucune coordonnée de site technique n'est publiée (cahier des charges, section 6.3).
 
@@ -43,12 +46,30 @@ LIENS = [
     ("Beyla", "Nzérékoré"), ("Nzérékoré", "Lola"), ("Nzérékoré", "Yomou"), ("Macenta", "Yomou"),
 ]
 
-# Interconnexions internationales : (ville de départ, libellé, décalage x, décalage y en pixels)
+# Extensions internationales (tracé jaune) : ville guinéenne de départ, puis étapes à l'étranger
+# (latitude, longitude, nom affiché ou None). Schéma illustratif : axes et villes, pas le tracé réel.
 INTERNATIONAL = [
-    ("Conakry", "Câble sous-marin", -70, 40), ("Koundara", "Sénégal", -10, -50), ("Gaoual", "Guinée-Bissau", -95, -10),
-    ("Siguiri", "Mali", 30, -55), ("Mandiana", "Côte d'Ivoire", 70, 25), ("Lola", "Libéria", 20, 45),
-    ("Forécariah", "Sierra Leone", 20, 60),
+    ("Koundara", [(13.77, -13.67, "Tambacounda")]),
+    ("Gaoual", [(11.86, -15.60, "Bissau")]),
+    ("Siguiri", [(12.65, -8.00, "Bamako")]),
+    ("Mandiana", [(9.51, -7.56, "Odienné")]),
+    ("Lola", [(7.41, -7.55, "Man")]),
+    ("Lola", [(7.24, -8.98, None), (6.30, -10.80, "Monrovia")]),
+    ("Forécariah", [(8.48, -13.23, "Freetown")]),
 ]
+
+# Câble sous-marin : de Conakry vers le large (point de contrôle de la courbe, point d'arrivée)
+CABLE = ((9.05, -14.70), (8.75, -16.25))
+
+# Pays voisins dessinés en fond, avec la position (latitude, longitude) de leur nom
+VOISINS = {
+    "SEN": ("Sénégal", 13.45, -12.55), "GMB": (None, 0, 0), "GNB": ("Guinée-Bissau", 12.30, -15.35),
+    "MLI": ("Mali", 13.45, -9.40), "CIV": ("Côte d'Ivoire", 7.95, -6.95), "LBR": ("Libéria", 6.75, -9.55),
+    "SLE": ("Sierra Leone", 8.75, -12.05),
+}
+
+# Cadre affiché (longitudes, latitudes) : la Guinée et l'arrivée des extensions chez les voisins
+CADRE = (-16.45, -6.0, 5.85, 14.25)
 
 # Axes principaux parcourus par l'animation « flux de données »
 FLUX = [
@@ -80,12 +101,16 @@ def simplifier(points, tolerance):
     return [points[0], points[-1]]
 
 
+def anneaux_de(feature):
+    geom = feature["geometry"]
+    polygones = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+    return [p[0] for p in polygones]
+
+
 def main(chemin):
     data = json.loads(Path(chemin).read_text(encoding="utf-8"))
     pays = next(f for f in data["features"] if f["properties"].get("ADM0_A3") == "GIN")
-    geom = pays["geometry"]
-    polygones = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
-    anneaux = [p[0] for p in polygones]
+    anneaux = anneaux_de(pays)
 
     lons = [x for a in anneaux for x, _ in a]
     lats = [y for a in anneaux for _, y in a]
@@ -97,14 +122,32 @@ def main(chemin):
     def proj(lon, lat):
         return (round(MARGE + (lon - min(lons)) * kx * echelle, 1), round(MARGE + (max(lats) - lat) * echelle, 1))
 
-    chemins = []
-    for anneau in anneaux:
-        brut = [proj(x, y) for x, y in anneau]
-        milieu = len(brut) // 2  # anneau fermé : simplifier en deux moitiés
-        pts = simplifier(brut[: milieu + 1], 1.2)[:-1] + simplifier(brut[milieu:], 1.2)
-        if len(pts) < 4:
-            continue
-        chemins.append("M" + "L".join(f"{x} {y}" for x, y in pts) + "Z")
+    def tracer(anneaux_pays, tolerance):
+        chemins = []
+        for anneau in anneaux_pays:
+            brut = [proj(x, y) for x, y in anneau]
+            milieu = len(brut) // 2  # anneau fermé : simplifier en deux moitiés
+            pts = simplifier(brut[: milieu + 1], tolerance)[:-1] + simplifier(brut[milieu:], tolerance)
+            if len(pts) < 4:
+                continue
+            chemins.append("M" + "L".join(f"{x} {y}" for x, y in pts) + "Z")
+        return " ".join(chemins)
+
+    chemins = [tracer(anneaux, 1.2)]
+
+    # Cadre visible (en coordonnées de la carte)
+    (cx1, cy1), (cx2, cy2) = proj(CADRE[0], CADRE[3]), proj(CADRE[1], CADRE[2])
+    vb = f"{cx1} {cy1} {round(cx2 - cx1, 1)} {round(cy2 - cy1, 1)}"
+
+    voisins, voisins_noms = [], []
+    for code, (libelle, lat, lon) in VOISINS.items():
+        f = next(f for f in data["features"] if f["properties"].get("ADM0_A3") == code)
+        # On ne garde que les anneaux qui touchent le cadre, pour alléger le fichier
+        utiles = [a for a in anneaux_de(f) if any(CADRE[0] - 1 < x < CADRE[1] + 1 and CADRE[2] - 1 < y < CADRE[3] + 1 for x, y in a)]
+        voisins.append(f'    <path d="{tracer(utiles, 2.0)}"/>')
+        if libelle:
+            x, y = proj(lon, lat)
+            voisins_noms.append(f'    <text x="{x}" y="{y}" text-anchor="middle">{libelle}</text>')
 
     pos = {nom: proj(lon, lat) for nom, (lat, lon, _) in VILLES.items()}
     lignes = []
@@ -115,13 +158,22 @@ def main(chemin):
     for i, trajet in enumerate(FLUX):
         d = "M" + "L".join(f"{pos[v][0]} {pos[v][1]}" for v in trajet)
         flux.append(f'      <path d="{d}" style="--j:{i}"/>')
-    inter, inter_noms = [], []
-    for ville, libelle, dx, dy in INTERNATIONAL:
+    inter, inter_points, inter_noms = [], [], []
+    for n, (ville, etapes) in enumerate(INTERNATIONAL):
         x, y = pos[ville]
-        x2, y2 = round(x + dx, 1), round(y + dy, 1)
-        inter.append(f'      <path d="M{x} {y}L{x2} {y2}"/>')
-        ancre = "end" if dx < 0 else "start"
-        inter_noms.append(f'      <text x="{x2 + (-4 if dx < 0 else 4)}" y="{y2 + (14 if dy > 0 else -6)}" text-anchor="{ancre}">{libelle}</text>')
+        coords = [proj(lon, lat) for lat, lon, _ in etapes]
+        d = f"M{x} {y}" + "".join(f"L{a} {b}" for a, b in coords)
+        inter.append(f'      <path d="{d}" pathLength="1" style="--n:{n}"/>')
+        lat, lon, nom = etapes[-1]
+        a, b = coords[-1]
+        inter_points.append(f'      <circle cx="{a}" cy="{b}" r="6" style="--n:{n}"><title>{nom}</title></circle>')
+        dessous = b < y  # nom au-dessus si la liaison monte, en dessous si elle descend
+        inter_noms.append(f'      <text x="{a}" y="{round(b - 13 if dessous else b + 26, 1)}" text-anchor="middle">{nom}</text>')
+    (x0, y0), (qx, qy), (fx, fy) = pos["Conakry"], proj(CABLE[0][1], CABLE[0][0]), proj(CABLE[1][1], CABLE[1][0])
+    cable = f'      <path class="cable" d="M{x0} {y0}Q{qx} {qy} {fx} {fy}" pathLength="1" style="--n:{len(INTERNATIONAL)}"/>'
+    cable_nom = f'      <text class="cable" x="{fx + 8}" y="{fy - 14}" text-anchor="start">Câble sous-marin</text>'
+    ocean = proj(-15.55, 7.55)
+
     points, noms = [], []
     for nom, (lat, lon, grande) in VILLES.items():
         x, y = pos[nom]
@@ -135,14 +187,27 @@ def main(chemin):
             noms.append(f'      <text x="{x + dx}" y="{y + 5}" text-anchor="{ancre}">{nom}</text>')
 
     svg = f"""{{# Fichier généré par scripts/generer_carte_guinee.py : ne pas modifier à la main. #}}
-<svg class="carte-guinee" viewBox="-110 -70 {LARGEUR + 220} {hauteur + 140}" role="img" aria-labelledby="carte-titre carte-desc" focusable="false">
-  <title id="carte-titre">Carte du Backbone national de Guinée</title>
-  <desc id="carte-desc">Représentation simplifiée du réseau de fibre optique reliant Conakry et les principales villes du pays.</desc>
+<svg class="carte-guinee" viewBox="{vb}" role="img" aria-labelledby="carte-titre carte-desc" focusable="false">
+  <title id="carte-titre">Carte du Backbone national de Guinée et de ses extensions internationales</title>
+  <desc id="carte-desc">Représentation simplifiée du réseau de fibre optique reliant Conakry et les principales villes du pays, prolongé en jaune vers le Sénégal, la Guinée-Bissau, le Mali, la Côte d'Ivoire, le Libéria, la Sierra Leone et le câble sous-marin.</desc>
+  <defs><clipPath id="carte-cadre"><rect x="{cx1}" y="{cy1}" width="{round(cx2 - cx1, 1)}" height="{round(cy2 - cy1, 1)}"/></clipPath></defs>
+  <g class="carte-guinee__voisins" clip-path="url(#carte-cadre)">
+{chr(10).join(voisins)}
+  </g>
+  <g class="carte-guinee__voisins-noms" aria-hidden="true">
+{chr(10).join(voisins_noms)}
+    <text class="ocean" x="{ocean[0]}" y="{ocean[1]}" text-anchor="middle">Océan Atlantique</text>
+  </g>
   <path class="carte-guinee__pays" d="{' '.join(chemins)}"/>
   <g class="carte-guinee__international">
+{cable}
 {chr(10).join(inter)}
   </g>
+  <g class="carte-guinee__international-points" aria-hidden="true">
+{chr(10).join(inter_points)}
+  </g>
   <g class="carte-guinee__international-noms" aria-hidden="true">
+{cable_nom}
 {chr(10).join(inter_noms)}
   </g>
   <g class="carte-guinee__liens">
