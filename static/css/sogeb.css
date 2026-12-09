@@ -583,6 +583,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
   body { font-size: .97rem; }
   .grille--2, .grille--3, .grille--4, .grille-cartes, .valeurs { grid-template-columns: 1fr; }
   .valeurs--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .organigramme__directions { --colonnes: 1; }
   .carte-reseau__entete { flex-wrap: wrap; gap: .3rem 1rem; }
   .hero__actions .bouton { flex: 1 1 100%; justify-content: center; }
   .chiffres--carte { padding: 1.3rem .25rem; }

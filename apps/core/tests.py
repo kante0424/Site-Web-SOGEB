@@ -80,14 +80,17 @@ class SiteTests(TestCase):
         self.assertContains(self.client.get("/"), "Qui sommes-nous")
 
     def test_roles_et_validation(self):
-        self.assertTrue(Group.objects.filter(name="Éditeurs").exists())
-        self.assertTrue(Group.objects.filter(name="Contributeurs").exists())
+        from apps.core.roles import DSSI, PUBLICATION, REDACTION
+
+        for nom in (PUBLICATION, REDACTION, DSSI):
+            self.assertTrue(Group.objects.filter(name=nom).exists())
+        self.assertFalse(Group.objects.filter(name__in=["Editors", "Moderators"]).exists())
         accueil = Page.objects.get(slug="accueil")
         self.assertEqual(accueil.get_workflow(), Workflow.objects.get(name="Validation communication"))
 
     def test_contributeur_ne_peut_pas_publier(self):
         user = User.objects.create_user("contrib", password="motdepasse-solide-2026")
-        user.groups.add(Group.objects.get(name="Contributeurs"))
+        user.groups.add(Group.objects.get(name="Communication – Rédaction"))
         page = Page.objects.get(slug="la-sogeb")
         perms = page.permissions_for_user(user)
         self.assertTrue(perms.can_edit())
@@ -103,6 +106,7 @@ class SiteTests(TestCase):
         self.assertTrue(organigramme.live)  # organigramme officiel transmis par la Direction
         reponse = self.client.get("/la-sogeb/organigramme/")
         self.assertContains(reponse, "Direction générale")
+        self.assertContains(reponse, "Conseil d&#x27;administration")
         self.assertContains(reponse, "Direction technique")
         self.assertContains(reponse, "<h1", count=1)
 

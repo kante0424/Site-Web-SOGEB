@@ -7,19 +7,16 @@ officiels transmis par la Direction marketing et communication ; ils restent mod
 """
 import json
 
-from django.contrib.auth.models import Group, Permission
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from wagtail.models import (
-    Collection, GroupApprovalTask, GroupCollectionPermission, GroupPagePermission, Page, Site,
-    Workflow, WorkflowPage, WorkflowTask,
-)
+from wagtail.models import Page, Site
 
 from apps.actualites.models import NewsIndexPage
 from apps.contact.models import ContactPage, FormField
 from apps.core.contenu_officiel import COURRIEL, TELEPHONE
 from apps.core.models import ChiffreCle, SiteSettings, Valeur
+from apps.core.roles import configurer_roles
 from apps.home.contenu_par_defaut import ACCROCHE, missions_stream
 from apps.home.models import HomePage
 from apps.medias.models import MediaPage
@@ -305,42 +302,5 @@ class Command(BaseCommand):
 
     # ------------------------------------------------------------------ rôles
     def creer_roles(self, accueil):
-        acces_admin = Permission.objects.get(content_type__app_label="wagtailadmin", codename="access_admin")
-
-        def perm(app, codename):
-            return Permission.objects.get(content_type__app_label=app, codename=codename)
-
-        editeurs, _ = Group.objects.get_or_create(name="Éditeurs")
-        contributeurs, _ = Group.objects.get_or_create(name="Contributeurs")
-        for groupe in (editeurs, contributeurs):
-            groupe.permissions.add(acces_admin)
-
-        # Pages : le contributeur rédige, l'éditeur publie
-        for code in ["add_page", "change_page"]:
-            GroupPagePermission.objects.get_or_create(group=contributeurs, page=accueil, permission=perm("wagtailcore", code))
-        for code in ["add_page", "change_page", "publish_page", "lock_page", "unlock_page", "bulk_delete_page"]:
-            GroupPagePermission.objects.get_or_create(group=editeurs, page=accueil, permission=perm("wagtailcore", code))
-
-        # Images et documents
-        racine = Collection.get_first_root_node()
-        for code, app in [("add_image", "wagtailimages"), ("choose_image", "wagtailimages"),
-                          ("add_document", "wagtaildocs"), ("choose_document", "wagtaildocs")]:
-            for groupe in (editeurs, contributeurs):
-                GroupCollectionPermission.objects.get_or_create(group=groupe, collection=racine, permission=perm(app, code))
-        for code, app in [("change_image", "wagtailimages"), ("delete_image", "wagtailimages"),
-                          ("change_document", "wagtaildocs"), ("delete_document", "wagtaildocs")]:
-            GroupCollectionPermission.objects.get_or_create(group=editeurs, collection=racine, permission=perm(app, code))
-
-        # Paramètres du site, chiffres clés, valeurs, redirections : éditeurs uniquement
-        editeurs.permissions.add(
-            perm("core", "change_sitesettings"),
-            *[perm("core", f"{a}_{m}") for m in ("chiffrecle", "valeur") for a in ("add", "change", "delete", "view")],
-            *[perm("wagtailredirects", f"{a}_redirect") for a in ("add", "change", "delete")],
-        )
-
-        # Circuit de validation : toute modification soumise doit être approuvée par un éditeur
-        tache = GroupApprovalTask.objects.create(name="Relecture par la communication")
-        tache.groups.set([editeurs])
-        workflow = Workflow.objects.create(name="Validation communication")
-        WorkflowTask.objects.create(workflow=workflow, task=tache.task_ptr, sort_order=0)
-        WorkflowPage.objects.update_or_create(page=accueil, defaults={"workflow": workflow})
+        # Groupes Communication (publication, rédaction) et DSSI, circuit de validation : voir apps/core/roles.py
+        configurer_roles(accueil)

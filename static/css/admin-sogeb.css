@@ -1,0 +1,78 @@
+/* Administration SOGEB : couleurs de la charte et tableau de bord. Chargé par apps/supervision/wagtail_hooks.py. */
+:root {
+  /* Vert foncé SOGEB (#06472a) pour la barre latérale, vert de la charte (#0d9541) pour les boutons */
+  --w-color-primary-hue: 152; --w-color-primary-saturation: 84%; --w-color-primary-lightness: 15%;
+  --w-color-secondary-hue: 143; --w-color-secondary-saturation: 84%; --w-color-secondary-lightness: 32%;
+  --sogeb-or: #f6bd37; --sogeb-ok: #0d9541; --sogeb-attention: #b7790a; --sogeb-critique: #c4320a;
+}
+
+/* ---- Tuiles de raccourcis ---- */
+.sogeb-accueil { margin: 0 0 2.5rem; }
+.sogeb-accueil__titre { font-size: 1.35rem; margin: 0 0 1rem; }
+.sogeb-tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.sogeb-tuile { display: flex; gap: .9rem; align-items: center; height: 100%; padding: 1rem 1.1rem; border: 1px solid var(--w-color-border-furniture); border-radius: .6rem; background: var(--w-color-surface-page); color: var(--w-color-text-label); text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.sogeb-tuile:hover, .sogeb-tuile:focus-visible { border-color: var(--w-color-secondary); box-shadow: 0 6px 18px -10px rgba(6, 71, 42, .45); transform: translateY(-2px); color: var(--w-color-text-label); }
+.sogeb-tuile strong { display: block; font-size: 1rem; }
+.sogeb-tuile small { display: block; color: var(--w-color-text-meta); font-size: .82rem; margin-top: .15rem; }
+.sogeb-tuile__icone { flex: none; width: 2.6rem; height: 2.6rem; border-radius: .55rem; display: inline-flex; align-items: center; justify-content: center; background: hsl(143 60% 93%); color: var(--w-color-secondary); }
+.sogeb-tuile__icone .icon { width: 1.3rem; height: 1.3rem; }
+.w-theme-dark .sogeb-tuile__icone { background: hsl(143 40% 20%); color: #8fe0b0; }
+
+/* ---- Pastilles et bilan ---- */
+.sogeb-pastille { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; background: #e8ece9; color: #3d4a43; }
+.sogeb-pastille--ok { background: #e3f3e9; color: #08602c; }
+.sogeb-pastille--attention { background: #fdf1d3; color: #7a5600; }
+.sogeb-pastille--critique, .sogeb-pastille--erreur { background: #fde4dc; color: #9a2405; }
+.sogeb-bilan { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: .6rem; border: 1px solid var(--w-color-border-furniture); border-left: 6px solid var(--sogeb-ok); }
+.sogeb-bilan > div { flex: 1; display: flex; flex-direction: column; gap: .15rem; }
+.sogeb-bilan > div span { color: var(--w-color-text-meta); font-size: .85rem; }
+.sogeb-bilan--attention { border-left-color: var(--sogeb-attention); }
+.sogeb-bilan--critique { border-left-color: var(--sogeb-critique); }
+.sogeb-bilan--grand strong { font-size: 1.25rem; }
+.sogeb-bilan__voyant { width: .9rem; height: .9rem; border-radius: 50%; background: var(--sogeb-ok); box-shadow: 0 0 0 5px hsl(143 60% 90%); flex: none; }
+.sogeb-bilan--attention .sogeb-bilan__voyant { background: var(--sogeb-attention); box-shadow: 0 0 0 5px #fdf1d3; }
+.sogeb-bilan--critique .sogeb-bilan__voyant { background: var(--sogeb-critique); box-shadow: 0 0 0 5px #fde4dc; animation: sogeb-pulse 1.6s infinite; }
+@keyframes sogeb-pulse { 50% { box-shadow: 0 0 0 9px rgba(196, 50, 10, .12); } }
+.sogeb-liste-courte { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .45rem; }
+
+/* ---- Page « État du site » ---- */
+.sogeb-etat { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 1.4rem; }
+.sogeb-etat .button .icon { margin-right: .4rem; }
+.sogeb-compteurs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+.sogeb-compteur { border: 1px solid var(--w-color-border-furniture); border-radius: .6rem; padding: .9rem 1.1rem; display: flex; flex-direction: column; }
+.sogeb-compteur strong { font-size: 2rem; line-height: 1.1; }
+.sogeb-compteur span { color: var(--w-color-text-meta); font-size: .85rem; }
+.sogeb-compteur--ok strong { color: var(--sogeb-ok); }
+.sogeb-compteur--attention strong { color: var(--sogeb-attention); }
+.sogeb-compteur--critique strong { color: var(--sogeb-critique); }
+.sogeb-grille { columns: 3 320px; column-gap: 1.2rem; }
+.sogeb-grille > .sogeb-carte { break-inside: avoid; margin-bottom: 1.2rem; }
+.sogeb-panneau { padding: 0 0 .4rem; }
+.sogeb-panneau .sogeb-liste-courte { padding: 0 .3rem; }
+.sogeb-carte { border: 1px solid var(--w-color-border-furniture); border-radius: .6rem; padding: 1.1rem 1.25rem; background: var(--w-color-surface-page); }
+.sogeb-carte h2 { font-size: 1.1rem; margin: 0 0 .8rem; }
+.sogeb-carte__entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.sogeb-carte__actions { display: flex; gap: .5rem; align-items: center; }
+.sogeb-controles { list-style: none; margin: 0; padding: 0; }
+.sogeb-controle { padding: .7rem 0; border-top: 1px solid var(--w-color-border-furniture); }
+.sogeb-controle:first-child { border-top: 0; padding-top: 0; }
+.sogeb-controle__ligne { display: flex; gap: .6rem; align-items: center; }
+.sogeb-controle p { margin: .3rem 0 0; font-size: .9rem; }
+.sogeb-controle__conseil { color: var(--w-color-text-meta); }
+.sogeb-controle__conseil .icon { width: .9rem; height: .9rem; vertical-align: -2px; }
+.sogeb-controle details, .sogeb-journal details { margin-top: .35rem; font-size: .85rem; }
+.sogeb-controle summary, .sogeb-journal summary { cursor: pointer; color: var(--w-color-secondary); font-weight: 600; }
+.sogeb-journal pre { white-space: pre-wrap; max-height: 18rem; overflow: auto; font-size: .75rem; background: var(--w-color-surface-field-inactive); padding: .6rem; border-radius: .4rem; }
+.sogeb-journal__resolu { opacity: .6; }
+.sogeb-aide-texte { color: var(--w-color-text-meta); font-size: .88rem; margin-top: 0; }
+.sogeb-vide { display: flex; gap: .5rem; align-items: center; color: var(--sogeb-ok); font-weight: 600; }
+.sogeb-vide .icon { width: 1.2rem; height: 1.2rem; }
+
+/* ---- Aide rapide ---- */
+.sogeb-aide { padding: 0 .5rem; }
+.sogeb-aide details { border-top: 1px solid var(--w-color-border-furniture); padding: .65rem 0; }
+.sogeb-aide details:first-child { border-top: 0; }
+.sogeb-aide summary { cursor: pointer; font-weight: 600; }
+.sogeb-aide ol { margin: .5rem 0 0 1.2rem; display: grid; gap: .3rem; font-size: .92rem; }
+
+@media (max-width: 800px) { .sogeb-compteurs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

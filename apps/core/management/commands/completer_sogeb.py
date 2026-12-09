@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.core.contenu_officiel import corriger_contenus
+from apps.core.roles import configurer_roles
 from apps.home.contenu_par_defaut import MISSIONS
 from apps.pages.models import OrganigrammePage, StandardPage
 
@@ -68,11 +69,14 @@ def _texte_image(titre, texte, illustration, a_droite=True):
 
 
 class Command(BaseCommand):
-    help = ("Ajoute les pages « Nos missions » et « Organigramme » sous « La SOGEB » si elles manquent, "
+    help = ("Met à jour les rôles, ajoute les pages « Nos missions » et « Organigramme » sous « La SOGEB » si elles manquent, "
             "puis applique les chiffres et coordonnées officiels.")
 
     @transaction.atomic
     def handle(self, *args, **options):
+        # Rôles à jour (Communication – Publication / Rédaction, DSSI – Administration technique)
+        if configurer_roles():
+            self.stdout.write("Rôles de l'administration à jour (Communication, DSSI).")
         sogeb = StandardPage.objects.filter(slug="la-sogeb").first()
         if not sogeb:
             self.stdout.write("Page « La SOGEB » introuvable : rien à compléter.")

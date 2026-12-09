@@ -1,0 +1,18 @@
+{% load wagtailadmin_tags %}
+{% panel id="sogeb-etat" heading="État du site" classname="w-panel--dashboard" %}
+<div class="sogeb-panneau">
+  <div class="sogeb-bilan sogeb-bilan--{{ bilan.statut }}">
+    <span class="sogeb-bilan__voyant" aria-hidden="true"></span>
+    <div>
+      <strong>{% if bilan.statut == "ok" %}Tout fonctionne normalement{% elif bilan.statut == "attention" %}Quelques points à surveiller{% else %}Un problème demande une intervention{% endif %}</strong>
+      <span>{{ bilan.compte.ok|add:bilan.compte.info }} contrôle(s) bons · {{ bilan.compte.attention }} à surveiller · {{ bilan.compte.critique }} à corriger</span>
+    </div>
+    <a class="button button-small button-secondary" href="{{ url }}">Voir le détail</a>
+  </div>
+  {% if a_traiter %}
+  <ul class="sogeb-liste-courte">
+    {% for c in a_traiter %}<li>{% include "supervision/_pastille.html" with statut=c.statut %} <strong>{{ c.nom }}</strong> : {{ c.resume }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endpanel %}

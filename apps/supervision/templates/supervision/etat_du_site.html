@@ -1,0 +1,94 @@
+{% extends "wagtailadmin/base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}État du site{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="État du site" subtitle="Santé, sécurité et incidents" icon="warning" %}
+<div class="nice-padding sogeb-etat">
+
+  <div class="sogeb-bilan sogeb-bilan--{{ bilan.statut }} sogeb-bilan--grand">
+    <span class="sogeb-bilan__voyant" aria-hidden="true"></span>
+    <div>
+      <strong>{% if bilan.statut == "ok" %}Tout fonctionne normalement{% elif bilan.statut == "attention" %}Quelques points à surveiller{% else %}Un problème demande une intervention{% endif %}</strong>
+      <span>Contrôlé le {{ maintenant|date:"d/m/Y à H:i" }}</span>
+    </div>
+    <a class="button button-secondary" href="?actualiser=1">{% icon name="rotate" classname="default" %}Actualiser</a>
+  </div>
+
+  <ul class="sogeb-compteurs" aria-label="Résumé">
+    <li class="sogeb-compteur sogeb-compteur--ok"><strong>{{ bilan.compte.ok|add:bilan.compte.info }}</strong><span>bons</span></li>
+    <li class="sogeb-compteur sogeb-compteur--attention"><strong>{{ bilan.compte.attention }}</strong><span>à surveiller</span></li>
+    <li class="sogeb-compteur sogeb-compteur--critique"><strong>{{ bilan.compte.critique }}</strong><span>à corriger</span></li>
+    <li class="sogeb-compteur"><strong>{{ incidents|length }}</strong><span>incident(s) ouvert(s)</span></li>
+  </ul>
+
+  <div class="sogeb-grille">
+  {% for categorie, controles in categories.items %}
+    <section class="sogeb-carte" aria-labelledby="cat-{{ forloop.counter }}">
+      <h2 id="cat-{{ forloop.counter }}">{{ categorie }}</h2>
+      <ul class="sogeb-controles">
+        {% for c in controles %}
+        <li class="sogeb-controle">
+          <div class="sogeb-controle__ligne">{% include "supervision/_pastille.html" with statut=c.statut %}<strong>{{ c.nom }}</strong></div>
+          <p>{{ c.resume }}</p>
+          {% if c.conseil %}<p class="sogeb-controle__conseil">{% icon name="help" %} {{ c.conseil }}</p>{% endif %}
+          {% if c.details %}<details><summary>Détails</summary><ul>{% for d in c.details %}<li>{{ d|urlize }}</li>{% endfor %}</ul></details>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  </div>
+
+  {% if comptes_bloques %}
+  <section class="sogeb-carte sogeb-carte--large">
+    <h2>Comptes bloqués après trop d'erreurs de mot de passe</h2>
+    <p>Le blocage se lève seul au bout d'une heure. Vous pouvez le lever tout de suite si la personne est bien identifiée.</p>
+    <table class="listing">
+      <thead><tr><th>Identifiant</th><th>Adresse IP</th><th>Échecs</th><th>Dernier essai</th><th></th></tr></thead>
+      <tbody>{% for t in comptes_bloques %}<tr>
+        <td>{{ t.username|default:"—" }}</td><td>{{ t.ip_address|default:"—" }}</td><td>{{ t.failures_since_start }}</td><td>{{ t.attempt_time|date:"d/m/Y H:i" }}</td>
+        <td><form method="post" action="{% url 'supervision_debloquer' t.pk %}">{% csrf_token %}<button class="button button-small button-secondary">Débloquer</button></form></td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <section class="sogeb-carte sogeb-carte--large" aria-labelledby="journal">
+    <div class="sogeb-carte__entete">
+      <h2 id="journal">Journal des incidents</h2>
+      <div class="sogeb-carte__actions">
+        {% if afficher_resolus %}<a class="button button-small button-secondary" href="?">Masquer les résolus</a>
+        {% elif nombre_resolus %}<a class="button button-small button-secondary" href="?resolus=1">Afficher les résolus ({{ nombre_resolus }})</a>{% endif %}
+        {% if incidents and not afficher_resolus %}<form method="post" action="{% url 'supervision_tout_resoudre' %}">{% csrf_token %}<button class="button button-small">Tout marquer comme résolu</button></form>{% endif %}
+      </div>
+    </div>
+    <p class="sogeb-aide-texte">Erreurs du site, pages lentes et alertes de sécurité sont notées ici automatiquement. Les visiteurs ne voient rien : ils reçoivent une page d'erreur simple. Les répétitions sont regroupées.</p>
+    {% if incidents %}
+    <table class="listing sogeb-journal">
+      <thead><tr><th>Niveau</th><th>Incident</th><th>Adresse</th><th>Fois</th><th>Dernière fois</th><th></th></tr></thead>
+      <tbody>
+      {% for i in incidents %}
+        <tr{% if i.resolu %} class="sogeb-journal__resolu"{% endif %}>
+          <td><span class="sogeb-pastille sogeb-pastille--{{ i.niveau }}">{{ i.get_niveau_display }}</span></td>
+          <td><strong>{{ i.titre }}</strong><br><small>{{ i.get_categorie_display }}</small>
+            {% if i.detail %}<details><summary>Détail technique</summary><pre>{{ i.detail }}</pre></details>{% endif %}</td>
+          <td><code>{{ i.chemin|default:"—" }}</code></td>
+          <td>{{ i.occurrences }}</td>
+          <td>{{ i.derniere|date:"d/m/Y H:i" }}</td>
+          <td>{% if i.resolu %}<small>Résolu{% if i.resolu_par %} par {{ i.resolu_par.get_username }}{% endif %}</small>
+            {% else %}<form method="post" action="{% url 'supervision_resolu' i.pk %}">{% csrf_token %}<button class="button button-small button-secondary">Résolu</button></form>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="sogeb-vide">{% icon name="success" %} Aucun incident en attente.</p>
+    {% endif %}
+  </section>
+
+  <section class="sogeb-carte sogeb-carte--large">
+    <h2>Surveillance externe</h2>
+    <p>Pour être prévenu même quand personne n'est connecté, la DSSI peut faire surveiller l'adresse <code>/sante/</code> par son outil (Uptime Kuma, Zabbix…) : elle répond 200 si le site et la base fonctionnent, 503 sinon. La commande <code>python manage.py etat_du_site</code> affiche ce même bilan dans un terminal et peut être planifiée.</p>
+  </section>
+</div>
+{% endblock %}
