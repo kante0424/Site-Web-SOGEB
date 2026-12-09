@@ -25,14 +25,28 @@ def _verifier(request):
 
 def etat_du_site(request):
     _verifier(request)
-    resultats = executer_controles(forcer=request.GET.get("actualiser") == "1")
+    if request.GET.get("actualiser") == "1":
+        # Relance complète (y compris la recherche de vulnérabilités), puis retour à la page avec un message
+        b = bilan(executer_controles(forcer=True))
+        messages.success(request, f"Contrôles relancés à {timezone.localtime():%H:%M} : "
+                                  f"{b['compte'][CRITIQUE]} à corriger, {b['compte']['attention']} à surveiller.")
+        return redirect("supervision_etat")
+    resultats = executer_controles()
+    filtre = request.GET.get("statut", "")
+    filtres = {"bons": ("ok", "info"), "attention": ("attention",), "critique": (CRITIQUE,)}
     categories = {}
     for r in resultats:
+        if filtre in filtres and r.statut not in filtres[filtre]:
+            continue
         categories.setdefault(r.categorie, []).append(r)
     afficher_resolus = request.GET.get("resolus") == "1"
     incidents = Incident.objects.all() if afficher_resolus else Incident.objects.filter(resolu=False)
     return TemplateResponse(request, "supervision/etat_du_site.html", {
         "categories": categories,
+        "filtre": filtre if filtre in filtres else "",
+        "libelle_filtre": {"bons": "contrôles bons", "attention": "points à surveiller",
+                           "critique": "points à corriger"}.get(filtre, ""),
+        "nombre_affiches": sum(len(c) for c in categories.values()),
         "bilan": bilan(resultats),
         "incidents": incidents.select_related("resolu_par")[:100],
         "afficher_resolus": afficher_resolus,

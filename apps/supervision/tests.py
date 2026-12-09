@@ -38,6 +38,10 @@ class SupervisionTests(TestCase):
         reponse = self.client.get("/gestion/etat-du-site/")
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, "Journal des incidents")
+        self.assertContains(reponse, "Ce qui est vérifié")  # explication au clic sur chaque contrôle
+        filtre = self.client.get("/gestion/etat-du-site/?statut=bons")
+        self.assertContains(filtre, "Affichage")
+        self.assertRedirects(self.client.get("/gestion/etat-du-site/?actualiser=1"), "/gestion/etat-du-site/")
         self.assertContains(self.client.get("/gestion/"), "État du site")
 
         self.client.force_login(self.compte("com", PUBLICATION))

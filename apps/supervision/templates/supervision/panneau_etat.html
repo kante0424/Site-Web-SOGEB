@@ -11,7 +11,7 @@
   </div>
   {% if a_traiter %}
   <ul class="sogeb-liste-courte">
-    {% for c in a_traiter %}<li>{% include "supervision/_pastille.html" with statut=c.statut %} <strong>{{ c.nom }}</strong> : {{ c.resume }}</li>{% endfor %}
+    {% for c in a_traiter %}<li><a class="sogeb-lien-controle" href="{{ url }}?statut={{ c.statut }}#controles">{% include "supervision/_pastille.html" with statut=c.statut %} <strong>{{ c.nom }}</strong> : {{ c.resume }} <span aria-hidden="true">›</span></a></li>{% endfor %}
   </ul>
   {% endif %}
 </div>

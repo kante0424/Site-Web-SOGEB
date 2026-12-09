@@ -33,7 +33,9 @@
 .sogeb-bilan--attention .sogeb-bilan__voyant { background: var(--sogeb-attention); box-shadow: 0 0 0 5px #fdf1d3; }
 .sogeb-bilan--critique .sogeb-bilan__voyant { background: var(--sogeb-critique); box-shadow: 0 0 0 5px #fde4dc; animation: sogeb-pulse 1.6s infinite; }
 @keyframes sogeb-pulse { 50% { box-shadow: 0 0 0 9px rgba(196, 50, 10, .12); } }
-.sogeb-liste-courte { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.sogeb-liste-courte { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .2rem; }
+.sogeb-lien-controle { display: block; padding: .35rem .5rem; border-radius: .4rem; color: inherit; text-decoration: none; }
+.sogeb-lien-controle:hover, .sogeb-lien-controle:focus-visible { background: rgba(13, 149, 65, .08); color: inherit; }
 
 /* ---- Page « État du site » ---- */
 .sogeb-etat { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 1.4rem; }
@@ -54,14 +56,37 @@
 .sogeb-carte__entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .sogeb-carte__actions { display: flex; gap: .5rem; align-items: center; }
 .sogeb-controles { list-style: none; margin: 0; padding: 0; }
-.sogeb-controle { padding: .7rem 0; border-top: 1px solid var(--w-color-border-furniture); }
-.sogeb-controle:first-child { border-top: 0; padding-top: 0; }
+.sogeb-controles > li { border-top: 1px solid var(--w-color-border-furniture); }
+.sogeb-controles > li:first-child { border-top: 0; }
+.sogeb-controle > summary { list-style: none; cursor: pointer; display: block; padding: .7rem 2rem .7rem .5rem; margin: 0 -.5rem; border-radius: .4rem; position: relative; transition: background-color .15s; }
+.sogeb-controle > summary::-webkit-details-marker { display: none; }
+.sogeb-controle > summary::after { content: ""; position: absolute; right: .8rem; top: 1.05rem; width: .5rem; height: .5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .55; transition: transform .2s; }
+.sogeb-controle[open] > summary::after { transform: rotate(-135deg); top: 1.3rem; }
+.sogeb-controle > summary:hover, .sogeb-controle > summary:focus-visible { background: var(--w-color-surface-menus, rgba(127, 127, 127, .08)); background: rgba(13, 149, 65, .08); }
 .sogeb-controle__ligne { display: flex; gap: .6rem; align-items: center; }
-.sogeb-controle p { margin: .3rem 0 0; font-size: .9rem; }
-.sogeb-controle__conseil { color: var(--w-color-text-meta); }
-.sogeb-controle__conseil .icon { width: .9rem; height: .9rem; vertical-align: -2px; }
-.sogeb-controle details, .sogeb-journal details { margin-top: .35rem; font-size: .85rem; }
-.sogeb-controle summary, .sogeb-journal summary { cursor: pointer; color: var(--w-color-secondary); font-weight: 600; }
+.sogeb-controle__resume { display: block; margin-top: .3rem; font-size: .9rem; }
+.sogeb-controle__corps { margin: 0 0 .9rem; padding: .75rem .9rem; border-radius: .45rem; background: rgba(127, 127, 127, .08); border-left: 3px solid var(--sogeb-ok); font-size: .88rem; animation: sogeb-ouverture .2s ease-out; }
+.sogeb-controle--attention .sogeb-controle__corps { border-left-color: var(--sogeb-attention); }
+.sogeb-controle--critique .sogeb-controle__corps { border-left-color: var(--sogeb-critique); }
+.sogeb-controle--info .sogeb-controle__corps { border-left-color: #8a9a92; }
+.sogeb-controle__corps p { margin: 0 0 .5rem; }
+.sogeb-controle__corps p:last-child { margin-bottom: 0; }
+.sogeb-controle__details { margin: 0 0 .5rem 1.1rem; display: grid; gap: .2rem; word-break: break-word; }
+.sogeb-controle__action { font-weight: 500; }
+.sogeb-controle__action .icon, .sogeb-controle__rien .icon, .sogeb-filtre .icon { width: .95rem; height: .95rem; vertical-align: -2px; }
+.sogeb-controle__rien { color: var(--sogeb-ok); }
+@keyframes sogeb-ouverture { from { opacity: 0; transform: translateY(-4px); } }
+.sogeb-filtre p { margin: 0; color: var(--w-color-text-meta); }
+.sogeb-filtre a { font-weight: 600; }
+/* Compteurs cliquables */
+a.sogeb-compteur { text-decoration: none; color: inherit; transition: border-color .2s, box-shadow .2s, transform .2s; }
+a.sogeb-compteur:hover, a.sogeb-compteur:focus-visible { border-color: var(--w-color-secondary); transform: translateY(-2px); box-shadow: 0 6px 18px -10px rgba(6, 71, 42, .45); }
+.sogeb-compteur small { margin-top: .35rem; font-size: .78rem; font-weight: 600; color: var(--w-color-secondary); }
+.sogeb-compteur--actif { border-width: 2px; border-color: var(--w-color-secondary); background: rgba(13, 149, 65, .07); }
+.sogeb-compteurs > li { display: flex; }
+.sogeb-compteurs > li > a { flex: 1; }
+.sogeb-journal details { margin-top: .35rem; font-size: .85rem; }
+.sogeb-journal summary { cursor: pointer; color: var(--w-color-secondary); font-weight: 600; }
 .sogeb-journal pre { white-space: pre-wrap; max-height: 18rem; overflow: auto; font-size: .75rem; background: var(--w-color-surface-field-inactive); padding: .6rem; border-radius: .4rem; }
 .sogeb-journal__resolu { opacity: .6; }
 .sogeb-aide-texte { color: var(--w-color-text-meta); font-size: .88rem; margin-top: 0; }

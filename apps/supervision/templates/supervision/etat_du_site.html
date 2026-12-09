@@ -11,33 +11,59 @@
       <strong>{% if bilan.statut == "ok" %}Tout fonctionne normalement{% elif bilan.statut == "attention" %}Quelques points à surveiller{% else %}Un problème demande une intervention{% endif %}</strong>
       <span>Contrôlé le {{ maintenant|date:"d/m/Y à H:i" }}</span>
     </div>
-    <a class="button button-secondary" href="?actualiser=1">{% icon name="rotate" classname="default" %}Actualiser</a>
+    <a class="button button-secondary" href="?actualiser=1" title="Relancer tous les contrôles maintenant">{% icon name="rotate" classname="default" %}Actualiser</a>
   </div>
 
-  <ul class="sogeb-compteurs" aria-label="Résumé">
-    <li class="sogeb-compteur sogeb-compteur--ok"><strong>{{ bilan.compte.ok|add:bilan.compte.info }}</strong><span>bons</span></li>
-    <li class="sogeb-compteur sogeb-compteur--attention"><strong>{{ bilan.compte.attention }}</strong><span>à surveiller</span></li>
-    <li class="sogeb-compteur sogeb-compteur--critique"><strong>{{ bilan.compte.critique }}</strong><span>à corriger</span></li>
-    <li class="sogeb-compteur"><strong>{{ incidents|length }}</strong><span>incident(s) ouvert(s)</span></li>
+  <nav aria-label="Filtrer les contrôles">
+  <ul class="sogeb-compteurs">
+    <li><a class="sogeb-compteur sogeb-compteur--ok{% if filtre == 'bons' %} sogeb-compteur--actif{% endif %}" href="{% if filtre == 'bons' %}?{% else %}?statut=bons{% endif %}#controles"{% if filtre == 'bons' %} aria-current="true"{% endif %}>
+      <strong>{{ bilan.compte.ok|add:bilan.compte.info }}</strong><span>bons</span><small>{% if filtre == 'bons' %}Tout afficher{% else %}Voir la liste{% endif %} ›</small></a></li>
+    <li><a class="sogeb-compteur sogeb-compteur--attention{% if filtre == 'attention' %} sogeb-compteur--actif{% endif %}" href="{% if filtre == 'attention' %}?{% else %}?statut=attention{% endif %}#controles"{% if filtre == 'attention' %} aria-current="true"{% endif %}>
+      <strong>{{ bilan.compte.attention }}</strong><span>à surveiller</span><small>{% if filtre == 'attention' %}Tout afficher{% else %}Voir la liste{% endif %} ›</small></a></li>
+    <li><a class="sogeb-compteur sogeb-compteur--critique{% if filtre == 'critique' %} sogeb-compteur--actif{% endif %}" href="{% if filtre == 'critique' %}?{% else %}?statut=critique{% endif %}#controles"{% if filtre == 'critique' %} aria-current="true"{% endif %}>
+      <strong>{{ bilan.compte.critique }}</strong><span>à corriger</span><small>{% if filtre == 'critique' %}Tout afficher{% else %}Voir la liste{% endif %} ›</small></a></li>
+    <li><a class="sogeb-compteur" href="#journal">
+      <strong>{{ incidents|length }}</strong><span>incident(s) ouvert(s)</span><small>Voir le journal ›</small></a></li>
   </ul>
+  </nav>
 
+  <div id="controles" class="sogeb-filtre">
+    {% if filtre %}
+      <p>{% icon name="list-ul" %} Affichage : <strong>{{ libelle_filtre }}</strong> ({{ nombre_affiches }}). <a href="?#controles">Afficher tous les contrôles</a></p>
+    {% else %}
+      <p>{% icon name="help" %} Cliquez sur un contrôle pour voir ce qui est vérifié, le résultat détaillé et ce qu'il faut faire. Les points à traiter sont déjà ouverts.</p>
+    {% endif %}
+  </div>
+
+  {% if categories %}
   <div class="sogeb-grille">
   {% for categorie, controles in categories.items %}
     <section class="sogeb-carte" aria-labelledby="cat-{{ forloop.counter }}">
       <h2 id="cat-{{ forloop.counter }}">{{ categorie }}</h2>
       <ul class="sogeb-controles">
         {% for c in controles %}
-        <li class="sogeb-controle">
-          <div class="sogeb-controle__ligne">{% include "supervision/_pastille.html" with statut=c.statut %}<strong>{{ c.nom }}</strong></div>
-          <p>{{ c.resume }}</p>
-          {% if c.conseil %}<p class="sogeb-controle__conseil">{% icon name="help" %} {{ c.conseil }}</p>{% endif %}
-          {% if c.details %}<details><summary>Détails</summary><ul>{% for d in c.details %}<li>{{ d|urlize }}</li>{% endfor %}</ul></details>{% endif %}
+        <li>
+          <details class="sogeb-controle sogeb-controle--{{ c.statut }}"{% if c.a_traiter or filtre %} open{% endif %}>
+            <summary>
+              <span class="sogeb-controle__ligne">{% include "supervision/_pastille.html" with statut=c.statut %}<strong>{{ c.nom }}</strong></span>
+              <span class="sogeb-controle__resume">{{ c.resume }}</span>
+            </summary>
+            <div class="sogeb-controle__corps">
+              {% if c.explication %}<p><strong>Ce qui est vérifié :</strong> {{ c.explication }}</p>{% endif %}
+              {% if c.details %}<p><strong>Résultat détaillé :</strong></p><ul class="sogeb-controle__details">{% for d in c.details %}<li>{{ d|urlize }}</li>{% endfor %}</ul>{% endif %}
+              {% if c.conseil %}<p class="sogeb-controle__action">{% icon name="arrow-right" %} <strong>Que faire :</strong> {{ c.conseil }}</p>
+              {% elif not c.a_traiter %}<p class="sogeb-controle__rien">{% icon name="success" %} Rien à faire.</p>{% endif %}
+            </div>
+          </details>
         </li>
         {% endfor %}
       </ul>
     </section>
   {% endfor %}
   </div>
+  {% else %}
+  <p class="sogeb-vide">{% icon name="success" %} Aucun contrôle dans cette catégorie. <a href="?#controles">Afficher tous les contrôles</a></p>
+  {% endif %}
 
   {% if comptes_bloques %}
   <section class="sogeb-carte sogeb-carte--large">
@@ -53,9 +79,9 @@
   </section>
   {% endif %}
 
-  <section class="sogeb-carte sogeb-carte--large" aria-labelledby="journal">
+  <section class="sogeb-carte sogeb-carte--large" id="journal" aria-labelledby="journal-titre">
     <div class="sogeb-carte__entete">
-      <h2 id="journal">Journal des incidents</h2>
+      <h2 id="journal-titre">Journal des incidents</h2>
       <div class="sogeb-carte__actions">
         {% if afficher_resolus %}<a class="button button-small button-secondary" href="?">Masquer les résolus</a>
         {% elif nombre_resolus %}<a class="button button-small button-secondary" href="?resolus=1">Afficher les résolus ({{ nombre_resolus }})</a>{% endif %}

@@ -35,6 +35,48 @@ BIBLIOTHEQUES_SURVEILLEES = [
 ]
 
 
+# Explication affichée quand on clique sur un contrôle : ce qui est vérifié et pourquoi c'est important
+EXPLICATIONS = {
+    "Mode débogage": "Vérifie que le site n'affiche jamais le détail technique des erreurs aux visiteurs. Activé en "
+                     "production, il révélerait le code, les réglages et les chemins du serveur à un attaquant.",
+    "Clé secrète": "La clé secrète signe les sessions et les formulaires. Si elle est faible ou connue, quelqu'un peut "
+                   "fabriquer une fausse session et entrer dans l'administration.",
+    "HTTPS": "Vérifie que toutes les connexions sont chiffrées et que les cookies ne circulent jamais en clair, pour que "
+             "les mots de passe ne puissent pas être interceptés (Wi-Fi public, réseau d'opérateur).",
+    "Contrôle de sécurité Django": "Lance le contrôle officiel de Django pour la mise en production : en-têtes de "
+                                   "sécurité, cookies, protection contre l'intégration du site dans une autre page…",
+    "Double authentification": "Avec la double authentification, un mot de passe volé ne suffit pas : il faut aussi "
+                               "le code à 6 chiffres affiché sur le téléphone de la personne.",
+    "Comptes": "Recense les administrateurs complets et les comptes qui ne se sont pas connectés depuis 90 jours. Un "
+               "compte oublié (personne partie, prestataire) est une porte d'entrée : il faut le désactiver.",
+    "Tentatives de connexion": "Compte les mots de passe erronés sur 24 h. Après 5 erreurs, le compte et l'adresse sont "
+                               "bloqués une heure. Une forte hausse signale une tentative d'intrusion.",
+    "Django et Wagtail": "Django et Wagtail sont les fondations du site. Tant que leur version reçoit des correctifs de "
+                         "sécurité (LTS), les failles découvertes sont corrigées par une simple mise à jour.",
+    "Vulnérabilités connues": "Compare les versions des bibliothèques installées avec la base publique des failles de "
+                              "sécurité (OSV, via pypi.org), deux fois par jour. Une faille listée ici doit être "
+                              "corrigée en mettant à jour la bibliothèque concernée.",
+    "Connexion": "Mesure si la base de données répond et en combien de temps. Si elle ne répond plus, le site ne peut "
+                 "plus afficher ses pages (le cache de Nginx prend alors le relais quelques minutes).",
+    "Structure": "Vérifie que la structure de la base correspond au code installé. Après une mise à jour, une "
+                 "migration oubliée provoque des erreurs sur certaines pages.",
+    "Cache": "Le cache garde en mémoire l'en-tête, le pied de page et les chiffres clés. Sans lui, chaque visite "
+             "sollicite davantage la base et le site ralentit lors des pics de fréquentation.",
+    "Temps de réponse": "Chaque page qui met plus de 2 secondes à se construire est notée. Des lenteurs répétées "
+                        "annoncent souvent une panne : mieux vaut les traiter avant.",
+    "Espace disque": "Photos, documents et base de données ont besoin de place. Un disque plein empêche d'ajouter des "
+                     "images et peut arrêter la base.",
+    "Sauvegardes": "Vérifie l'âge de la dernière sauvegarde (base et médias). Sans sauvegarde récente, une panne de "
+                   "disque ou une erreur de manipulation ferait perdre des contenus.",
+    "Erreurs du site": "Compte les erreurs serveur non traitées. Le visiteur ne voit qu'une page « Le site rencontre "
+                       "un problème » ; le détail technique est dans le journal plus bas, pour le développeur.",
+    "Formulaire de contact": "Vérifie qu'une adresse reçoit les messages du formulaire et que l'envoi de courriels "
+                             "est configuré, pour qu'aucune demande de client ne se perde.",
+    "Contenus": "Signale les pages qui attendent une validation et celles qui n'ont pas de description pour Google "
+                "(onglet « Promotion » de la page).",
+}
+
+
 @dataclass
 class Controle:
     categorie: str
@@ -43,6 +85,14 @@ class Controle:
     resume: str
     conseil: str = ""
     details: list = field(default_factory=list)
+
+    @property
+    def explication(self):
+        return EXPLICATIONS.get(self.nom, "")
+
+    @property
+    def a_traiter(self):
+        return self.statut in (ATTENTION, CRITIQUE)
 
 
 def _production():
@@ -401,7 +451,7 @@ def controle_contenus():
         details.append(f"{sans_description} page(s) publiée(s) sans description pour les moteurs de recherche "
                        "(onglet « Promotion »).")
     return Controle("Fonctionnement", "Contenus", INFO if details else OK,
-                    " ".join(details) or "Rien en attente.", details=[])
+                    " ".join(details) or "Rien en attente.")
 
 
 CONTROLES = [
