@@ -26,6 +26,59 @@ PHOTOS_DATACENTER = [
     ("conteneurs.jpg", "Conteneurs techniques d'énergie du data center"),
 ]
 
+# Photos publiées par la SOGEB sur sa page Facebook (décembre 2026). Les visuels générés par IA ne sont pas repris.
+DOSSIER_BACKBONE = PHOTO_SIEGE.parent / "backbone"
+PHOTOS_BACKBONE = [
+    ("chantier-fibre.jpg", "Déroulage de la fibre optique sur un chantier du Backbone national"),
+    ("supervision-reseau.jpg", "Écran de supervision du réseau Backbone"),
+    ("carte-backbone-2020.jpg", "Carte du Backbone national de Guinée (janvier 2020)"),
+]
+PHOTOS_DATACENTER_SUPPLEMENT = [
+    ("supervision-energie.jpg", "Supervision de l'énergie et de l'environnement du data center"),
+    ("architecture-services.jpg", "Architecture des services du data center SOGEB"),
+]
+
+# Simandou 2040 : faits publics (loi-plan adoptée par le CNT le 5 mars 2026, site officiel simandou2040.gn).
+# La liste des partenaires n'est pas encore connue : une phrase d'attente la remplace.
+SIMANDOU = dict(
+    title="Simandou 2040", slug="simandou-2040", show_in_menus=True,
+    seo_title="Simandou 2040 et le numérique – SOGEB",
+    search_description="Simandou 2040, le programme de transformation de la Guinée, et la place du Backbone national "
+                       "et du data center de la SOGEB dans son pilier infrastructures et technologies.",
+    introduction="Simandou 2040 est le programme national de transformation économique et sociale de la Guinée à "
+                 "l'horizon 2040. Le numérique y figure dans le pilier « Infrastructures, transports et technologies ».",
+)
+
+
+def _corps_simandou():
+    return [
+        ("chiffres", {"titre": "Le programme en chiffres", "chiffres": [
+            {"valeur": "200", "unite": "Md $", "libelle": "d'investissements prévus"},
+            {"valeur": "122", "unite": "", "libelle": "méga-projets"},
+            {"valeur": "5", "unite": "", "libelle": "piliers stratégiques"},
+            {"valeur": "95", "unite": "%", "libelle": "de couverture numérique visée en 2040"},
+        ]}),
+        _section("Un programme national",
+                 "Issu des orientations données en Conseil des ministres le 30 mai 2024, Simandou 2040 a été remis au "
+                 "Président de la République le 28 octobre 2025. Le Conseil national de la transition a adopté la "
+                 "loi-plan 2026-2040 et la loi-programme 2026-2030 le 5 mars 2026.",
+                 "Le programme s'organise en trois phases : les infrastructures (2025-2030), la transformation "
+                 "industrielle (2030-2035), puis la diversification et l'intégration régionale (2035-2040)."),
+        ("liste", {"titre": "Les cinq piliers", "elements": [
+            "Agriculture, industrie alimentaire et commerce", "Éducation et culture",
+            "Infrastructures, transports et technologies", "Économie, finance et assurance", "Santé et bien-être"]}),
+        _section("La place du numérique",
+                 "Le pilier « Infrastructures, transports et technologies » vise une couverture numérique de 95 % du "
+                 "territoire d'ici 2040. Le Backbone national à fibre optique, qui relie déjà les 10 régions et les "
+                 "44 préfectures, et le data center Tier III que la SOGEB gère et exploite constituent le socle de "
+                 "cette ambition."),
+        _section("Nos partenaires",
+                 "La liste des partenaires associés à la SOGEB dans le cadre de Simandou 2040 sera publiée "
+                 "prochainement."),
+        ("bouton", {"texte": "Site officiel Simandou 2040", "page": None,
+                    "lien_externe": "https://www.simandou2040.gn/"}),
+    ]
+
 
 def _direction(intitule, *services):
     return {"type": "direction",
@@ -41,10 +94,10 @@ def _entite(intitule):
 ORGANIGRAMME = dict(
     search_description="L'organisation de la SOGEB : Conseil d'administration, Direction générale, "
                        "directions et départements techniques.",
-    introduction="La SOGEB est administrée par un Conseil d'administration. La Direction générale, appuyée par la "
-                 "Direction générale adjointe, coordonne huit directions et trois départements techniques.",
+    introduction="La SOGEB est administrée par un Conseil d'administration. La Direction générale, placée sous "
+                 "son autorité, coordonne huit directions et trois départements techniques.",
     dg_intitule="Direction générale",
-    rattachements=[_entite("Direction générale adjointe"), _entite("Direction du contrôle de gestion")],
+    rattachements=[_entite("Direction du contrôle de gestion")],
     directions=[
         _direction("Direction technique", "Qualité de service (QoS)", "Service énergie", "Département Backbone",
                    "Département Datacenter", "Département Systèmes de sécurité et d'information"),
@@ -131,11 +184,33 @@ class Command(BaseCommand):
             version.save_revision(log_action=True).publish()
             self.stdout.write(self.style.SUCCESS("Page « Organigramme » complétée et publiée (organigramme officiel)."))
 
+        elif self.retirer_direction_adjointe(organigramme):
+            self.stdout.write(self.style.SUCCESS("Organigramme : Direction générale adjointe retirée."))
+
         self.ajouter_photo_siege(sogeb)
         self.ajouter_photos_datacenter()
+        self.completer_album_datacenter()
+        simandou = self.ajouter_page_simandou(sogeb.get_parent())
+        if self.ajouter_photos_backbone():
+            self.garnir_accueil(simandou)
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
+
+    def retirer_direction_adjointe(self, organigramme):
+        """Le Conseil d'administration coiffe directement la Direction générale : plus de Direction générale
+        adjointe dans les rattachements (demande de la Direction, décembre 2026)."""
+        def retirer(version):
+            blocs = version.rattachements.get_prep_value()
+            restants = [b for b in blocs if "adjoint" not in b["value"].get("intitule", "").lower()]
+            if len(restants) == len(blocs):
+                return False
+            version.rattachements = restants
+            version.introduction = version.introduction.replace(
+                ", appuyée par la Direction générale adjointe,", ", placée sous son autorité,")
+            return True
+
+        return _modifier_page(organigramme, retirer)
 
     def ajouter_photo_siege(self, sogeb):
         """Photo du siège (provisoire, en attendant les photos officielles) en tête de la page « La SOGEB »."""
@@ -175,6 +250,103 @@ class Command(BaseCommand):
 
         _modifier_page(page, completer)
         self.stdout.write(self.style.SUCCESS("Photos du data center ajoutées (en-tête et album)."))
+
+    def completer_album_datacenter(self):
+        """Ajoute les captures de supervision et d'architecture à l'album du data center (une seule fois)."""
+        from apps.pages.models import InfrastructurePage
+
+        page = InfrastructurePage.objects.filter(slug="data-center").first()
+        if not page:
+            return
+        photos = [p for p in (_importer_photo(t, DOSSIER_PHOTOS / f) for f, t in PHOTOS_DATACENTER_SUPPLEMENT) if p]
+        if not photos:
+            return
+
+        def completer(version):
+            blocs = version.corps.get_prep_value()
+            album = next((b for b in blocs if b["type"] == "galerie"), None)
+            if album:
+                album["value"]["images"] = list(album["value"]["images"]) + [p.pk for p in photos]
+            else:
+                blocs.append({"type": "galerie", "value": {"titre": "Le data center en images",
+                                                           "images": [p.pk for p in photos]}})
+            version.corps = blocs
+            return True
+
+        _modifier_page(page, completer)
+        self.stdout.write(self.style.SUCCESS("Album du data center complété (supervision, architecture)."))
+
+    def ajouter_photos_backbone(self):
+        """Photos du Backbone : le chantier en tête de page, toutes dans un album. Renvoie True au premier import."""
+        from apps.pages.models import InfrastructurePage
+
+        photos = [p for p in (_importer_photo(t, DOSSIER_BACKBONE / f) for f, t in PHOTOS_BACKBONE) if p]
+        if not photos:
+            return False
+        page = InfrastructurePage.objects.filter(slug="backbone-national").first()
+        if page:
+            def completer(version):
+                if version.image_id is None:
+                    version.image = photos[0]
+                blocs = version.corps.get_prep_value()
+                if not any(b["type"] == "galerie" for b in blocs):
+                    blocs.append({"type": "galerie", "value": {"titre": "Le Backbone en images",
+                                                               "images": [p.pk for p in photos]}})
+                    version.corps = blocs
+                return True
+
+            _modifier_page(page, completer)
+            self.stdout.write(self.style.SUCCESS("Photos du Backbone ajoutées (en-tête et album)."))
+        return True
+
+    def ajouter_page_simandou(self, accueil):
+        """Page « Simandou 2040 » au premier niveau du menu, si elle n'existe pas encore."""
+        existante = StandardPage.objects.filter(slug=SIMANDOU["slug"]).first()
+        if existante or accueil is None:
+            return existante
+        page = StandardPage(corps=_corps_simandou(), **SIMANDOU)
+        accueil.specific.add_child(instance=page)
+        page.save_revision().publish()
+        self.stdout.write(self.style.SUCCESS("Page « Simandou 2040 » créée et publiée."))
+        return page
+
+    def garnir_accueil(self, simandou):
+        """Accueil : photo du siège dans « Qui sommes-nous », mosaïque de six photos, lien vers Simandou 2040.
+        Appelée une seule fois (au premier import des photos du Backbone) : un choix fait ensuite dans
+        l'administration n'est jamais écrasé."""
+        from wagtail.images import get_image_model
+
+        from apps.home.models import HomePage
+
+        accueil = HomePage.objects.first()
+        if not accueil:
+            return
+        Image = get_image_model()
+        par_titre = {i.title: i for i in Image.objects.filter(title__in=[
+            TITRE_PHOTO_SIEGE, *(t for _, t in PHOTOS_DATACENTER), *(t for _, t in PHOTOS_BACKBONE)])}
+        pages = {p.slug: p for p in accueil.get_descendants().filter(
+            slug__in=["la-sogeb", "backbone-national", "data-center"])}
+        mosaique = [
+            (PHOTOS_DATACENTER[0][1], "Le data center Tier III", "data-center"),
+            (PHOTOS_BACKBONE[0][1], "Déploiement de la fibre", "backbone-national"),
+            (TITRE_PHOTO_SIEGE, "Le siège de la SOGEB", "la-sogeb"),
+            (PHOTOS_BACKBONE[1][1], "Supervision du réseau 24 h/24", "backbone-national"),
+            (PHOTOS_DATACENTER[2][1], "Énergie sécurisée", "data-center"),
+            (PHOTOS_DATACENTER[3][1], "Conteneurs d'énergie", "data-center"),
+        ]
+
+        def garnir(version):
+            if version.presentation_image_id is None and TITRE_PHOTO_SIEGE in par_titre:
+                version.presentation_image = par_titre[TITRE_PHOTO_SIEGE]
+            if not len(version.galerie):
+                version.galerie = [("photo", {"image": par_titre[t], "legende": legende, "lien": pages.get(slug)})
+                                   for t, legende, slug in mosaique if t in par_titre]
+            if version.simandou_page_id is None and simandou:
+                version.simandou_page = simandou
+            return True
+
+        _modifier_page(accueil, garnir)
+        self.stdout.write(self.style.SUCCESS("Accueil : photo du siège, mosaïque de photos et lien Simandou 2040."))
 
 
 def _importer_photo(titre, chemin):

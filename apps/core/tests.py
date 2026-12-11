@@ -154,13 +154,49 @@ class SiteTests(TestCase):
         self.assertTrue(page.image.title.startswith("Allée des baies"))
         galeries = [b for b in page.corps if b.block_type == "galerie"]
         self.assertEqual(len(galeries), 1)
-        self.assertEqual(len(galeries[0].value["images"]), 4)
+        self.assertEqual(len(galeries[0].value["images"]), 6)  # 4 photos + supervision et architecture
         reponse = self.client.get("/data-center/")
         self.assertContains(reponse, "Le data center en images")
         self.assertNotContains(reponse, "HUAWEI")
         call_command("completer_sogeb", verbosity=0)  # relancer ne duplique pas l'album
         page.refresh_from_db()
         self.assertEqual(len([b for b in page.corps if b.block_type == "galerie"]), 1)
+
+    def test_tutelle_simandou_et_interconnexions(self):
+        tutelle = "Ministère de la Communication, de l&#x27;Économie numérique et de l&#x27;Innovation"
+        accueil = self.client.get("/")
+        self.assertContains(accueil, "Sous la tutelle du")
+        self.assertContains(accueil, tutelle)
+        self.assertContains(self.client.get("/la-sogeb/"), tutelle)
+        # Section et page Simandou 2040, sans liste de partenaires inventée
+        self.assertContains(accueil, 'id="simandou-titre"')
+        simandou = self.client.get("/simandou-2040/")
+        self.assertContains(simandou, "122")
+        self.assertContains(simandou, "sera publiée prochainement")
+        call_command("completer_sogeb", verbosity=0)  # relancer ne crée pas de seconde page
+        from apps.pages.models import StandardPage
+        self.assertEqual(StandardPage.objects.filter(slug="simandou-2040").count(), 1)
+        # Mosaïque de l'accueil et flux animés de la carte
+        self.assertContains(accueil, 'class="mosaique"')
+        self.assertContains(accueil, "animateMotion")
+        # Pays interconnectés : fiches avec drapeau
+        backbone = self.client.get("/backbone-national/")
+        self.assertContains(backbone, 'class="drapeau"', count=6)
+
+    def test_organigramme_sans_direction_generale_adjointe(self):
+        from apps.pages.models import OrganigrammePage
+        page = OrganigrammePage.objects.first()
+        version = page.get_latest_revision_as_object()
+        version.rattachements = list(version.rattachements.get_prep_value()) + [
+            {"type": "entite", "value": {"intitule": "Direction générale adjointe", "sigle": "", "responsable": "",
+                                         "photo": None}}]
+        version.save_revision().publish()
+        self.assertContains(self.client.get(page.url), "Direction générale adjointe")
+        call_command("completer_sogeb", verbosity=0)
+        reponse = self.client.get(page.url)
+        self.assertNotContains(reponse, "adjointe")
+        self.assertContains(reponse, "Conseil d&#x27;administration")
+        self.assertContains(reponse, "Direction du contrôle de gestion")
 
     def test_liens_infrastructures_du_pied_de_page(self):
         accueil = self.client.get("/")

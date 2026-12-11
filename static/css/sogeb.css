@@ -100,6 +100,8 @@ strong { color: var(--encre); }
 .logo--clair .logo__texte small { color: #9cc4ad; }
 
 .menu { display: flex; align-items: center; gap: 1.25rem; }
+.menu__contact { white-space: nowrap; }
+@media (min-width: 1181px) and (max-width: 1440px) { .menu ul a { padding: .6rem .5rem; font-size: .86rem; } .menu ul a::after { left: .5rem; right: .5rem; } .menu { gap: .8rem; } }
 .menu ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .15rem; }
 .menu ul a { position: relative; display: block; padding: .6rem .7rem; text-decoration: none; color: var(--encre); font-weight: 600; font-size: .9rem; white-space: nowrap; }
 .menu ul a::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: .15rem; height: 3px; border-radius: 2px; background: var(--or-500); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
@@ -190,8 +192,8 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee__international-points circle { fill: var(--or-500); stroke: #fff; stroke-width: 2.2; }
 .carte-guinee__international-noms text { fill: #7a5600; font: 700 15px var(--police); paint-order: stroke; stroke: rgba(255, 255, 255, .9); stroke-width: 4px; stroke-linejoin: round; }
 .carte-guinee__liens path { fill: none; stroke: var(--vert-700); stroke-width: 2.4; stroke-linecap: round; opacity: .95; }
-.carte-guinee__flux path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 22; opacity: .9; animation: flux 2.2s linear infinite; animation-delay: calc(var(--j, 0) * -.4s); }
-@keyframes flux { to { stroke-dashoffset: -52; } }
+/* Flux de données : points lumineux qui suivent le Backbone puis les extensions jusqu'aux pays voisins */
+.carte-guinee__flux circle { fill: #fff; stroke: var(--or-500); stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(246, 189, 55, .95)) drop-shadow(0 0 7px rgba(13, 149, 65, .55)); }
 .carte-guinee__villes circle { fill: #fff; stroke: var(--vert-600); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
 .carte-guinee__villes circle.majeure { fill: var(--vert-600); stroke: #fff; stroke-width: 2.2; }
 .carte-guinee__villes circle.hub { fill: var(--vert-600); stroke: var(--vert-600); stroke-width: 3; animation: hub 2.4s ease-out infinite; }
@@ -206,7 +208,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee--attente .carte-guinee__noms text,
 .carte-guinee--attente .carte-guinee__international-points circle,
 .carte-guinee--attente .carte-guinee__international-noms text,
-.carte-guinee--attente .carte-guinee__flux path { opacity: 0; }
+.carte-guinee--attente .carte-guinee__flux { opacity: 0; }
 .carte-guinee--animee .carte-guinee__liens path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace .9s cubic-bezier(.45, 0, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 55ms + .2s); }
 .carte-guinee--animee .carte-guinee__villes circle { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--k, 0) * 55ms + .1s); }
 .carte-guinee--animee .carte-guinee__villes circle.hub { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both, hub 2.4s ease-out 1s infinite; }
@@ -215,7 +217,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee--animee .carte-guinee__international path.cable { animation: fondu .8s ease-out 3.2s both; }
 .carte-guinee--animee .carte-guinee__international-points circle { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--n, 0) * 120ms + 3.2s); }
 .carte-guinee--animee .carte-guinee__international-noms text { animation: fondu .6s ease-out 3.6s both; }
-.carte-guinee--animee .carte-guinee__flux path { animation: fondu-flux .8s ease-out 2.8s both, flux 2.2s linear 2.8s infinite; }
+.carte-guinee--animee .carte-guinee__flux { animation: fondu 1s ease-out 3.4s both; }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes apparition-point { from { opacity: 0; transform: scale(0); } }
 @keyframes fondu { from { opacity: 0; } }
@@ -598,9 +600,99 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
   .carte-guinee__voisins-noms text { font-size: 19px; }
 }
 
+/* ---------- Tutelle ministérielle ---------- */
+.tutelle { display: inline-flex; align-items: center; gap: .8rem; margin: 0 0 1.4rem; padding: .65rem 1rem .65rem .7rem; background: #fff; border: 1px solid var(--ligne); border-left: 4px solid var(--or-500); border-radius: var(--rayon-petit); box-shadow: 0 6px 18px -12px rgba(3, 52, 27, .35); max-width: 38rem; }
+.tutelle__icone { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--vert-100); color: var(--vert-700); }
+.tutelle__texte { display: flex; flex-direction: column; line-height: 1.3; }
+.tutelle__texte small { text-transform: uppercase; letter-spacing: .12em; font-size: .66rem; font-weight: 700; color: var(--encre-3); }
+.tutelle__texte strong, .tutelle__texte a { font-size: .9rem; font-weight: 700; color: var(--vert-900); }
+.tutelle--sombre { margin-top: 1.2rem; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); border-left-color: var(--or-500); box-shadow: none; }
+.tutelle--sombre .tutelle__icone { background: rgba(246, 189, 55, .16); color: var(--or-500); }
+.tutelle--sombre small { color: #a9c9b6; }
+.tutelle--sombre strong, .tutelle--sombre a { color: #fff; }
+.bandeau .tutelle { margin: 1.2rem 0 0; }
+
+/* ---------- Mosaïque de photos (accueil) ---------- */
+.mosaique { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 230px; gap: .9rem; }
+.mosaique__case { position: relative; overflow: hidden; border-radius: var(--rayon); background: var(--vert-900); box-shadow: var(--ombre); }
+.mosaique__case:first-child { grid-column: span 2; grid-row: span 2; }
+.mosaique__case a { display: block; height: 100%; color: inherit; }
+.mosaique__case picture, .mosaique__case img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.mosaique__case::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(3, 40, 22, .82)); pointer-events: none; }
+.mosaique__legende { position: absolute; z-index: 1; left: 1rem; right: 1rem; bottom: .85rem; display: flex; align-items: center; gap: .45rem; color: #fff; font-weight: 700; font-size: .95rem; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.mosaique__case:first-child .mosaique__legende { font-size: 1.25rem; font-family: var(--titres); letter-spacing: .02em; }
+.mosaique__legende .icone { color: var(--or-500); transition: transform .25s; }
+.mosaique__case:hover img { transform: scale(1.06); }
+.mosaique__case:hover .mosaique__legende .icone { transform: translateX(4px); }
+
+/* ---------- Simandou 2040 ---------- */
+.simandou { position: relative; overflow: hidden; color: #e6f2ea; background: radial-gradient(120% 140% at 100% 0%, #0d9541 0%, #0a5e33 38%, #06472a 70%); }
+.simandou::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .09) 1px, transparent 1.4px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+.simandou__grille { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; }
+.simandou .section__titre { color: #fff; font-size: clamp(2.2rem, 4vw, 3.2rem); }
+.simandou__lead { font-size: 1.05rem; line-height: 1.7; color: #d4e8db; margin: 0 0 1.2rem; }
+.simandou__partenaires { display: flex; align-items: center; gap: .6rem; margin: 0 0 1.6rem; padding: .7rem .9rem; border: 1px dashed rgba(246, 189, 55, .55); border-radius: var(--rayon-petit); color: #fbe7b3; font-size: .9rem; }
+.simandou__partenaires .icone { color: var(--or-500); flex: none; }
+.simandou__piliers { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.simandou__piliers li { display: flex; align-items: center; gap: 1rem; padding: .85rem 1rem; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; font-weight: 600; color: #fff; backdrop-filter: blur(2px); }
+.simandou__piliers li > span:last-child { display: flex; flex-direction: column; gap: .2rem; }
+.simandou__piliers small { font-weight: 500; font-size: .8rem; color: #fbe7b3; }
+.simandou__numero { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: rgba(255, 255, 255, .12); font-family: var(--titres); font-size: 1.25rem; font-weight: 800; color: var(--or-500); }
+.simandou__pilier--sogeb { background: linear-gradient(90deg, rgba(246, 189, 55, .22), rgba(246, 189, 55, .06)) !important; border-color: rgba(246, 189, 55, .6) !important; }
+.simandou__pilier--sogeb .simandou__numero { background: var(--or-500); color: var(--vert-900); }
+
+/* ---------- Pays interconnectés (page Backbone) ---------- */
+.interco { margin: 3.5rem 0 2.5rem; padding: 2.4rem; border-radius: 20px; background: linear-gradient(160deg, var(--vert-50), #fff 55%, var(--or-100)); border: 1px solid var(--ligne); scroll-margin-top: calc(var(--haut-entete) + 1rem); }
+.interco__entete { max-width: 46rem; margin-bottom: 1.8rem; }
+.interco__entete h2 { margin: 0 0 .5rem; }
+.interco__intro { margin: 0; color: var(--encre-2); }
+.interco__grille { display: grid; gap: 1.6rem; }
+.interco__carte { animation: none; }
+.interco__pays { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.pays { position: relative; display: flex; align-items: center; gap: .8rem; padding: .9rem; background: #fff; border: 1px solid var(--ligne); border-radius: 12px; box-shadow: 0 8px 20px -16px rgba(3, 52, 27, .5); transition: transform .25s, box-shadow .25s, border-color .25s; }
+.pays:hover { transform: translateY(-3px); border-color: var(--or-500); box-shadow: var(--ombre); }
+.pays__drapeau .drapeau { display: block; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 4px 10px -4px rgba(0, 0, 0, .35); }
+.pays__texte { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.pays__texte strong { color: var(--vert-900); font-size: 1rem; }
+.pays__texte small { color: var(--encre-3); font-size: .74rem; }
+.pays__statut { position: absolute; top: .7rem; right: .7rem; }
+.pays__statut .point-pulse { display: block; }
+
+/* ---------- Visionneuse des albums photo ---------- */
+.galerie a { display: block; overflow: hidden; border-radius: var(--rayon-petit); }
+.galerie a img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.galerie a:hover img { transform: scale(1.06); }
+.visionneuse { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 3.5rem 4rem; background: rgba(4, 22, 13, .92); }
+.visionneuse[hidden] { display: none; }
+.visionneuse img { max-width: 100%; max-height: 82vh; border-radius: 10px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); }
+.visionneuse figcaption { margin-top: .8rem; text-align: center; color: #e6f2ea; font-size: .9rem; }
+.visionneuse button { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 1.6rem; cursor: pointer; }
+.visionneuse button:hover, .visionneuse button:focus-visible { background: var(--or-500); color: var(--vert-900); }
+.visionneuse__fermer { top: 1rem; right: 1rem; }
+.visionneuse__prec { left: 1rem; top: 50%; transform: translateY(-50%); }
+.visionneuse__suiv { right: 1rem; top: 50%; transform: translateY(-50%); }
+
+@media (max-width: 960px) {
+  .simandou__grille { grid-template-columns: 1fr; gap: 2rem; }
+  .interco__pays { grid-template-columns: 1fr 1fr; }
+  .mosaique { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 170px; }
+  .mosaique__case:first-child { grid-row: span 1; }
+  .mosaique__case:nth-child(even):last-child { grid-column: span 2; }
+  .interco { padding: 1.6rem; }
+}
+@media (max-width: 620px) {
+  .mosaique { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: .6rem; }
+  .mosaique__legende { font-size: .8rem; left: .7rem; bottom: .6rem; }
+  .interco__pays { grid-template-columns: 1fr; }
+  .interco { padding: 1.2rem; margin-left: -.4rem; margin-right: -.4rem; }
+  .tutelle { padding: .55rem .8rem .55rem .55rem; }
+  .visionneuse { padding: 3.5rem .6rem; }
+}
+
 /* ---------- Mouvement réduit : tout s'affiche immédiatement, sans animation ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .carte-guinee__flux { display: none; }
 }
 
 @media print {

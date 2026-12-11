@@ -10,6 +10,7 @@
       </a>
       <p class="pied__nom">{{ c.nom_complet }}</p>
       {% if c.signature %}<p class="pied__signature">{{ c.signature }}</p>{% endif %}
+      {% include "includes/tutelle.html" with variante="sombre" %}
       {% if c.facebook or c.instagram or c.linkedin %}
       <ul class="pied__reseaux" aria-label="Réseaux sociaux">
         {% if c.linkedin %}<li><a href="{{ c.linkedin }}" rel="noopener noreferrer" target="_blank" aria-label="LinkedIn (nouvelle fenêtre)">{% icone "linkedin" 18 %}</a></li>{% endif %}

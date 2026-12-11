@@ -18,6 +18,12 @@ class SiteSettings(BaseSiteSetting):
     mention_haut = models.CharField("Mention en haut de page", max_length=100,
                                     default="République de Guinée · Site officiel de la SOGEB",
                                     help_text="Petite ligne tout en haut, sur fond vert foncé.")
+    tutelle = models.CharField(
+        "Ministère de tutelle", max_length=160, blank=True,
+        default="Ministère de la Communication, de l'Économie numérique et de l'Innovation",
+        help_text="Affiché dans le pied de page, sur l'accueil et sur la page « La SOGEB ». Vide : masqué.")
+    tutelle_lien = models.URLField("Site du ministère", blank=True,
+                                   help_text="Facultatif : rend le nom du ministère cliquable.")
     signature = models.CharField(max_length=120, default="Transport & Hébergement de données",
                                  help_text="Slogan doré dans le pied de page.")
     pied_backbone = models.CharField("Lien Backbone", max_length=80, default="Backbone national à fibre optique")
@@ -51,6 +57,7 @@ class SiteSettings(BaseSiteSetting):
         ], heading="Coordonnées"),
         ObjectList([
             MultiFieldPanel([FieldPanel("nom_complet"), FieldPanel("mention_haut")], heading="En-tête"),
+            MultiFieldPanel([FieldPanel("tutelle"), FieldPanel("tutelle_lien")], heading="Tutelle"),
             MultiFieldPanel([FieldPanel("signature"), FieldPanel("pied_backbone"), FieldPanel("pied_datacenter"),
                              FieldPanel("pied_interconnexions"), FieldPanel("droits")], heading="Pied de page"),
         ], heading="En-tête et pied de page"),

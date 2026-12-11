@@ -71,14 +71,10 @@ VOISINS = {
 # Cadre affiché (longitudes, latitudes) : la Guinée et l'arrivée des extensions chez les voisins
 CADRE = (-16.45, -6.0, 5.85, 14.25)
 
-# Axes principaux parcourus par l'animation « flux de données »
-FLUX = [
-    ["Conakry", "Coyah", "Kindia", "Mamou", "Dabola", "Kouroussa", "Kankan", "Siguiri"],
-    ["Mamou", "Faranah", "Kissidougou", "Guéckédou", "Macenta", "Nzérékoré", "Lola"],
-    ["Kindia", "Télimélé", "Pita", "Labé", "Mali"],
-    ["Conakry", "Dubréka", "Boffa", "Boké", "Gaoual", "Koundara"],
-    ["Kankan", "Kérouané", "Beyla", "Nzérékoré"],
-]
+# Animation « flux de données » : des points lumineux partent de Conakry, suivent le Backbone par le plus court
+# chemin jusqu'à la ville frontalière, puis l'extension jaune jusqu'au pays voisin (et le long du câble sous-marin).
+VITESSE_FLUX = 105  # unités de carte par seconde
+PAQUETS_PAR_ROUTE = 2
 
 LARGEUR = 800
 MARGE = 12
@@ -154,10 +150,44 @@ def main(chemin):
     for i, (a, b) in enumerate(LIENS):
         (x1, y1), (x2, y2) = pos[a], pos[b]
         lignes.append(f'      <path d="M{x1} {y1}L{x2} {y2}" pathLength="1" style="--i:{i}"/>')
-    flux = []
-    for i, trajet in enumerate(FLUX):
-        d = "M" + "L".join(f"{pos[v][0]} {pos[v][1]}" for v in trajet)
-        flux.append(f'      <path d="{d}" style="--j:{i}"/>')
+    # Plus court chemin (en longueur) de Conakry à chaque ville du réseau, sur les liaisons schématiques
+    voisins_graphe = {v: [] for v in VILLES}
+    for a, b in LIENS:
+        longueur = math.dist(pos[a], pos[b])
+        voisins_graphe[a].append((b, longueur))
+        voisins_graphe[b].append((a, longueur))
+    distance, precedent, a_voir = {"Conakry": 0.0}, {}, {"Conakry"}
+    while a_voir:
+        v = min(a_voir, key=distance.get)
+        a_voir.remove(v)
+        for w, longueur in voisins_graphe[v]:
+            if distance[v] + longueur < distance.get(w, math.inf):
+                distance[w], precedent[w] = distance[v] + longueur, v
+                a_voir.add(w)
+
+    def chemin_depuis_conakry(ville):
+        etapes = [ville]
+        while etapes[-1] != "Conakry":
+            etapes.append(precedent[etapes[-1]])
+        return [pos[v] for v in reversed(etapes)]
+
+    routes = []
+    for ville, etapes in INTERNATIONAL:
+        points_route = chemin_depuis_conakry(ville) + [proj(lon, lat) for lat, lon, _ in etapes]
+        routes.append(("M" + "L".join(f"{x} {y}" for x, y in points_route),
+                       sum(math.dist(points_route[i], points_route[i + 1]) for i in range(len(points_route) - 1))))
+    (x0c, y0c), (qxc, qyc), (fxc, fyc) = pos["Conakry"], proj(CABLE[0][1], CABLE[0][0]), proj(CABLE[1][1], CABLE[1][0])
+    routes.append((f"M{x0c} {y0c}Q{qxc} {qyc} {fxc} {fyc}", math.dist((x0c, y0c), (qxc, qyc)) + math.dist((qxc, qyc), (fxc, fyc))))
+    flux_routes, flux_paquets = [], []
+    for r, (d, longueur) in enumerate(routes):
+        duree = round(max(longueur / VITESSE_FLUX, 2.4), 2)
+        flux_routes.append(f'      <path id="carte-route-{r}" d="{d}"/>')
+        for k in range(PAQUETS_PAR_ROUTE):
+            # Départs décalés (valeurs négatives : l'animation tourne déjà au chargement, sans point figé à l'origine)
+            debut = -round(duree * k / PAQUETS_PAR_ROUTE + r * 0.37, 2)
+            flux_paquets.append(
+                f'      <circle r="5"><animateMotion dur="{duree}s" begin="{debut}s" repeatCount="indefinite" '
+                f'calcMode="linear"><mpath href="#carte-route-{r}"/></animateMotion></circle>')
     inter, inter_points, inter_noms = [], [], []
     for n, (ville, etapes) in enumerate(INTERNATIONAL):
         x, y = pos[ville]
@@ -214,7 +244,10 @@ def main(chemin):
 {chr(10).join(lignes)}
   </g>
   <g class="carte-guinee__flux" aria-hidden="true">
-{chr(10).join(flux)}
+    <defs>
+{chr(10).join(flux_routes)}
+    </defs>
+{chr(10).join(flux_paquets)}
   </g>
   <g class="carte-guinee__villes">
 {chr(10).join(points)}

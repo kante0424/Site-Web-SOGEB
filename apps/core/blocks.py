@@ -180,3 +180,14 @@ class DirectionBlock(EntiteBlock):
     class Meta:
         icon = "group"
         label = "Direction"
+
+
+class PhotoBlock(blocks.StructBlock):
+    """Photo de la mosaïque de l'accueil : légende posée sur l'image, lien facultatif vers une page."""
+    image = ImageChooserBlock()
+    legende = blocks.CharBlock(max_length=80, label="Légende", help_text="Courte, par exemple : Salle des baies.")
+    lien = blocks.PageChooserBlock(required=False, label="Page liée", help_text="Facultatif : la photo y mène.")
+
+    class Meta:
+        icon = "image"
+        label = "Photo"
