@@ -44,6 +44,9 @@ class HomePage(Page):
     presentation_image = models.ForeignKey(
         "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
         verbose_name="Image", help_text="Photo des équipes ou d'une infrastructure. Vide : illustration par défaut.")
+    presentation_vignette = models.ForeignKey(
+        "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name="Vignette", help_text="Petite image posée sur le coin de la grande. Vide : illustration fibre.")
     bouton_secondaire = models.CharField("Texte du second bouton", max_length=40, default="Le Backbone national",
                                          blank=True, help_text="Mène à la page Backbone. Vide : bouton masqué.")
     points_confiance = models.TextField(
@@ -86,7 +89,8 @@ class HomePage(Page):
     ]
     presentation_panels = [
         MultiFieldPanel([FieldPanel("presentation_titre"), FieldPanel("presentation_texte"),
-                         FieldPanel("presentation_points"), FieldPanel("presentation_image")],
+                         FieldPanel("presentation_points"), FieldPanel("presentation_image"),
+                         FieldPanel("presentation_vignette")],
                         heading="Qui sommes-nous"),
         MultiFieldPanel([FieldPanel("badge_titre"), FieldPanel("badge_texte")], heading="Pastille sur la photo"),
         MultiFieldPanel([FieldPanel("missions_titre"), FieldPanel("missions")], heading="Nos missions"),

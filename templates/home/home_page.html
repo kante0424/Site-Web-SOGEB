@@ -73,7 +73,7 @@
         {% if page.presentation_image %}{% picture page.presentation_image format-{webp,jpeg} fill-900x700 loading="lazy" alt="" %}
         {% else %}{% include "includes/illustration.html" with nom="datacenter" %}{% endif %}
       </figure>
-      <figure class="visuel visuel--secondaire" aria-hidden="true">{% include "includes/illustration.html" with nom="fibre" %}</figure>
+      <figure class="visuel visuel--secondaire" aria-hidden="true">{% if page.presentation_vignette %}{% picture page.presentation_vignette format-{webp,jpeg} fill-600x400 loading="lazy" alt="" %}{% else %}{% include "includes/illustration.html" with nom="fibre" %}{% endif %}</figure>
       {% if page.badge_titre %}<div class="presentation__badge"><strong>{{ page.badge_titre }}</strong>{% if page.badge_texte %}<span>{{ page.badge_texte }}</span>{% endif %}</div>{% endif %}
     </div>
     <div class="presentation__texte">

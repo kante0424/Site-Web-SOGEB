@@ -34,6 +34,9 @@ ANCIENNES_PHOTOS = [
     "Carte du Backbone national de Guinée (janvier 2020)",
 ]
 TITRE_PHOTO_SIEGE = PHOTOS["la-sogeb"][1]
+# Accueil, « Qui sommes-nous » : grande photo et vignette
+VISUEL_SALLE = "Salle des baies du data center Tier III"
+VISUEL_FIBRE = "La fibre du Backbone national"
 # Page Backbone : une image à droite de trois sections (captures recadrées, sans bandeaux ni logos incrustés)
 IMAGES_BACKBONE = [
     ("Une architecture redondante", "photos/architecture-services.jpg", "Architecture des services de la SOGEB"),
@@ -153,7 +156,7 @@ class Command(BaseCommand):
         self.retirer_page_simandou()
         self.mettre_photos_officielles()
         self.illustrer_page_backbone()
-        self.illustrer_page_sogeb()
+        self.visuels_accueil()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -267,47 +270,56 @@ class Command(BaseCommand):
         _modifier_page(page, illustrer)
         self.stdout.write(self.style.SUCCESS("Page Backbone : trois images ajoutées à droite du texte."))
 
-    def illustrer_page_sogeb(self):
-        """Page « La SOGEB » : « Qui sommes-nous » illustré par la fibre du Backbone, puis un bloc « Un data center
-        Tier III » illustré par la salle des baies (visuels choisis par la Direction). Une seule fois."""
-        import re
+    def visuels_accueil(self):
+        """Accueil, bloc « Qui sommes-nous » : la salle des baies en grande photo (avec la pastille Tier III) et la
+        fibre du Backbone en vignette (visuels choisis par la Direction). Une seule fois.
+        Défait aussi la version du 11/12/2026 qui avait placé ces deux visuels sur la page « La SOGEB »."""
+        from wagtail.images import get_image_model
 
-        page = StandardPage.objects.filter(slug="la-sogeb").first()
-        if not page:
-            return
-        fibre = _importer_photo("La fibre du Backbone national", RESSOURCES / "photos/la-sogeb-fibre.jpg")
-        salle = _importer_photo("Le data center Tier III de la SOGEB", RESSOURCES / "photos/la-sogeb-datacenter.jpg")
-        if not fibre or not salle:
+        from apps.home.models import HomePage
+
+        salle = _importer_photo(VISUEL_SALLE, RESSOURCES / "photos/accueil-datacenter.jpg")
+        Image = get_image_model()
+        fibre = Image.objects.filter(title=VISUEL_FIBRE).first() or _importer_photo(
+            VISUEL_FIBRE, RESSOURCES / "photos/accueil-fibre.jpg")
+        if not salle:
             return  # déjà fait
 
-        def bloc(titre, texte, image):
-            return {"type": "texte_image", "value": {"titre": titre, "texte": texte, "image": image.pk,
-                                                     "illustration": "reseau", "image_a_droite": True}}
-
-        def illustrer(version):
-            blocs = version.corps.get_prep_value()
-            nouveaux = []
-            for b in blocs:
-                if b["type"] == "section" and b["value"].get("titre", "").lower() == "qui sommes-nous":
-                    paragraphes = re.findall(r"<p>.*?</p>", b["value"]["texte"], flags=re.S)
-                    datacenter = [p for p in paragraphes if "data center" in p.lower()]
-                    if datacenter and len(paragraphes) > 1:
-                        reste = [p for p in paragraphes if p not in datacenter]
-                        nouveaux.append(bloc(b["value"]["titre"], "".join(reste), fibre))
-                        nouveaux.append(bloc("Un data center Tier III", "".join(datacenter), salle))
+        sogeb = StandardPage.objects.filter(slug="la-sogeb").first()
+        if sogeb:
+            def remettre_section(version):
+                blocs = version.corps.get_prep_value()
+                illustres = [b for b in blocs if b["type"] == "texte_image"
+                             and b["value"].get("titre") in ("Qui sommes-nous", "Un data center Tier III")]
+                if not illustres:
+                    return False
+                texte = "".join(b["value"]["texte"] for b in illustres)
+                nouveaux, place = [], False
+                for b in blocs:
+                    if b in illustres:
+                        if not place:
+                            nouveaux.append({"type": "section", "value": {"titre": "Qui sommes-nous", "texte": texte}})
+                            place = True
                     else:
-                        nouveaux.append(bloc(b["value"]["titre"], b["value"]["texte"], fibre))
-                        nouveaux.append(bloc("Un data center Tier III", "<p>La SOGEB dispose d'un data center "
-                                             "Tier III qui héberge et protège les données des opérateurs, des "
-                                             "entreprises et des institutions.</p>", salle))
-                else:
-                    nouveaux.append(b)
-            version.corps = nouveaux
-            return True
+                        nouveaux.append(b)
+                version.corps = nouveaux
+                return True
 
-        _modifier_page(page, illustrer)
-        self.stdout.write(self.style.SUCCESS("Page « La SOGEB » : images de la fibre et du data center ajoutées."))
+            _modifier_page(sogeb, remettre_section)
+        Image.objects.filter(title="Le data center Tier III de la SOGEB").delete()
 
+        accueil = HomePage.objects.first()
+        if accueil:
+            def placer(version):
+                actuelle = version.presentation_image
+                if actuelle is None or actuelle.title == TITRE_PHOTO_SIEGE:
+                    version.presentation_image = salle
+                if version.presentation_vignette_id is None and fibre:
+                    version.presentation_vignette = fibre
+                return True
+
+            _modifier_page(accueil, placer)
+        self.stdout.write(self.style.SUCCESS("Accueil : salle des baies (Tier III) et fibre du Backbone dans « Qui sommes-nous »."))
 
 def _importer_photo(titre, chemin):
     """Importe une photo dans la médiathèque Wagtail, une seule fois. Renvoie None si elle y est déjà (par son
