@@ -1,5 +1,5 @@
 from django.db import models
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
 from wagtail.fields import StreamField
 from wagtail.models import Page
 
@@ -44,22 +44,77 @@ class HomePage(Page):
     presentation_image = models.ForeignKey(
         "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
         verbose_name="Image", help_text="Photo des équipes ou d'une infrastructure. Vide : illustration par défaut.")
+    presentation_vignette = models.ForeignKey(
+        "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name="Vignette", help_text="Petite image posée sur le coin de la grande. Vide : illustration fibre.")
+    bouton_secondaire = models.CharField("Texte du second bouton", max_length=40, default="Le Backbone national",
+                                         blank=True, help_text="Mène à la page Backbone. Vide : bouton masqué.")
+    points_confiance = models.TextField(
+        "Points de confiance", max_length=200, blank=True,
+        default="Infrastructure publique\nCouverture nationale\nSupervision 24h/24",
+        help_text="Petites lignes sous les boutons de la bannière. Une par ligne, trois au plus.")
+    carte_titre = models.CharField("Titre de la carte", max_length=60, default="Réseau Backbone – vue d'ensemble")
+    badge_titre = models.CharField("Badge : titre", max_length=20, blank=True, default="Tier III",
+                                   help_text="Pastille dorée sur la photo de présentation. Vide : masquée.")
+    badge_texte = models.CharField("Badge : texte", max_length=40, blank=True, default="Data center national")
+    missions_titre = models.CharField("Titre de la section missions", max_length=80, default="Nos missions")
+    piliers_titre = models.CharField("Titre de la section", max_length=80, default="Transport & hébergement de données")
+    services_titre = models.CharField("Titre de la section services", max_length=80, default="Nos services")
+    services_intro = models.CharField(
+        "Phrase d'introduction", max_length=200, blank=True,
+        default="Des solutions pour les opérateurs, les FAI, les entreprises et les institutions.")
+    appel_titre = models.CharField("Titre", max_length=100, default="Un projet de connectivité ou d'hébergement ?")
+    appel_texte = models.CharField(
+        "Texte", max_length=240, blank=True,
+        default="Nos équipes étudient votre besoin et vous proposent une offre adaptée. Tarifs sur demande.")
+    appel_bouton = models.CharField("Texte du bouton", max_length=40, default="Nous contacter")
+    simandou_afficher = models.BooleanField(
+        "Afficher le logo Simandou 2040", default=True,
+        help_text="Logo du programme Simandou 2040 à côté de celui du ministère de tutelle, sous les chiffres clés.")
+    simandou_texte = models.CharField(
+        "Phrase sous le logo", max_length=120, blank=True,
+        default="Société d'État, la SOGEB s'inscrit dans le programme Simandou 2040.")
     missions = StreamField([("mission", MissionBlock())], blank=True, max_num=4,
                            help_text="Les quatre missions affichées sous les chiffres clés.")
     corps = StreamField(CorpsBlock(), blank=True, help_text="Contenus complémentaires, affichés avant les actualités.")
 
+    # Formulaire de modification en onglets, dans l'ordre de la page
     content_panels = Page.content_panels + [
-        MultiFieldPanel([FieldPanel("surtitre"), FieldPanel("accroche"), FieldPanel("sous_titre"), FieldPanel("image_banniere"),
-                         FieldPanel("bouton_texte"), FieldPanel("bouton_page")], heading="Bannière"),
-        MultiFieldPanel([FieldPanel("backbone_titre"), FieldPanel("backbone_texte"), FieldPanel("backbone_page"),
-                         FieldPanel("datacenter_titre"), FieldPanel("datacenter_texte"), FieldPanel("datacenter_page")],
-                        heading="Les deux piliers"),
+        MultiFieldPanel([FieldPanel("surtitre"), FieldPanel("accroche"), FieldPanel("sous_titre"),
+                         FieldPanel("image_banniere")], heading="Titre et image"),
+        MultiFieldPanel([FieldPanel("bouton_texte"), FieldPanel("bouton_page"), FieldPanel("bouton_secondaire")],
+                        heading="Boutons"),
+        FieldPanel("points_confiance"),
+        FieldPanel("carte_titre"),
+    ]
+    presentation_panels = [
         MultiFieldPanel([FieldPanel("presentation_titre"), FieldPanel("presentation_texte"),
-                         FieldPanel("presentation_points"), FieldPanel("presentation_image")],
-                        heading="Présentation (Qui sommes-nous)"),
-        FieldPanel("missions"),
+                         FieldPanel("presentation_points"), FieldPanel("presentation_image"),
+                         FieldPanel("presentation_vignette")],
+                        heading="Qui sommes-nous"),
+        MultiFieldPanel([FieldPanel("badge_titre"), FieldPanel("badge_texte")], heading="Pastille sur la photo"),
+        MultiFieldPanel([FieldPanel("missions_titre"), FieldPanel("missions")], heading="Nos missions"),
+        MultiFieldPanel([FieldPanel("simandou_afficher"), FieldPanel("simandou_texte")],
+                        heading="Tutelle et Simandou 2040",
+                        help_text="Le nom du ministère se modifie dans Paramètres > Paramètres du site."),
+    ]
+    offre_panels = [
+        MultiFieldPanel([FieldPanel("piliers_titre"), FieldPanel("backbone_titre"), FieldPanel("backbone_texte"),
+                         FieldPanel("backbone_page"), FieldPanel("datacenter_titre"), FieldPanel("datacenter_texte"),
+                         FieldPanel("datacenter_page")], heading="Les deux piliers"),
+        MultiFieldPanel([FieldPanel("services_titre"), FieldPanel("services_intro")], heading="Nos services",
+                        help_text="Les six fiches affichées sont les premières pages de la rubrique Services."),
+        MultiFieldPanel([FieldPanel("appel_titre"), FieldPanel("appel_texte"), FieldPanel("appel_bouton")],
+                        heading="Bandeau d'appel en bas de page"),
         FieldPanel("corps"),
     ]
+    edit_handler = TabbedInterface([
+        ObjectList(content_panels, heading="Bannière"),
+        ObjectList(presentation_panels, heading="Présentation et missions"),
+        ObjectList(offre_panels, heading="Offre et contact"),
+        ObjectList(Page.promote_panels, heading="Référencement"),
+        ObjectList(Page.settings_panels, heading="Réglages"),
+    ])
 
     max_count = 1
     parent_page_types = ["wagtailcore.Page"]
@@ -80,6 +135,7 @@ class HomePage(Page):
         context["page_sogeb"] = enfants.filter(slug="la-sogeb").first()
         context["page_missions"] = Page.objects.live().public().filter(slug="missions").descendant_of(self).first()
         context["points_presentation"] = [p.strip() for p in self.presentation_points.splitlines() if p.strip()]
+        context["points_confiance"] = [p.strip() for p in self.points_confiance.splitlines() if p.strip()][:3]
         context["dernieres_actualites"] = (
             NewsPage.objects.live().public().exclude(categorie="vie").order_by("-date_publication")[:3]
         )

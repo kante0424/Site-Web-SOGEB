@@ -5,6 +5,12 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     env_file: .env
+    # Réglages pour un serveur de 4 Go de mémoire ou plus ; requêtes de plus d'une seconde notées dans le journal
+    command: >
+      postgres -c max_connections=150 -c shared_buffers=512MB -c effective_cache_size=1536MB
+      -c work_mem=8MB -c maintenance_work_mem=128MB -c log_min_duration_statement=1000
+      -c idle_in_transaction_session_timeout=60s
+    shm_size: 256mb
     volumes:
       - db_data:/var/lib/postgresql/data
     networks: [interne]
@@ -34,6 +40,8 @@ services:
     volumes:
       - media:/app/media
       - static:/app/staticfiles_partage
+      # Lecture seule : permet au tableau de bord « État du site » de vérifier la date de la dernière sauvegarde
+      - ./backups:/app/backups:ro
     depends_on:
       db:
         condition: service_healthy
@@ -41,7 +49,14 @@ services:
         condition: service_healthy
     # Copie les fichiers statiques vers le volume partagé avec Nginx, puis démarre Gunicorn
     command: sh -c "cp -r /app/staticfiles/. /app/staticfiles_partage/ && gunicorn sogeb.wsgi:application -c gunicorn.conf.py"
-    networks: [interne]
+    networks: [interne, public]
+    # Redémarré automatiquement si l'adresse /sante/ ne répond plus (base ou cache injoignable)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request as u; h=os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0].strip(); u.urlopen(u.Request('http://127.0.0.1:8000/sante/', headers={'Host': h, 'X-Forwarded-Proto': 'https'}), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   nginx:
     image: nginx:1.27-alpine
@@ -54,13 +69,20 @@ services:
       - ./docker/certs:/etc/nginx/certs:ro
       - static:/srv/static:ro
       - media:/srv/media:ro
-    depends_on: [app]
-    networks: [interne]
+      - nginx_cache:/var/cache/nginx
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [public]
 
 volumes:
   db_data:
   media:
   static:
+  nginx_cache:
 
 networks:
+  # Base de données et Redis : réseau sans accès à Internet, joignable uniquement par l'application
   interne:
+    internal: true
+  public:

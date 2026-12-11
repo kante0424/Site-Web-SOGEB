@@ -42,8 +42,13 @@ class InfrastructurePage(Page):
 
 
 class OrganigrammePage(Page):
-    """Organisation de la SOGEB : Direction générale, entités rattachées et directions."""
+    """Organisation de la SOGEB : Conseil d'administration, Direction générale, entités rattachées et directions."""
     introduction = models.TextField(max_length=500, blank=True)
+    ca_afficher = models.BooleanField("Afficher le Conseil d'administration", default=True)
+    ca_intitule = models.CharField("Intitulé", max_length=120, default="Conseil d'administration")
+    ca_responsable = models.CharField(
+        "Président(e)", max_length=120, blank=True,
+        help_text="Nom et fonction. Laisser vide si la publication n'est pas autorisée.")
     dg_intitule = models.CharField("Intitulé", max_length=120, default="Direction générale")
     dg_responsable = models.CharField(
         "Responsable", max_length=120, blank=True,
@@ -62,6 +67,8 @@ class OrganigrammePage(Page):
 
     content_panels = Page.content_panels + [
         FieldPanel("introduction"),
+        MultiFieldPanel([FieldPanel("ca_afficher"), FieldPanel("ca_intitule"), FieldPanel("ca_responsable")],
+                        heading="Conseil d'administration (en tête de l'organigramme)"),
         MultiFieldPanel([FieldPanel("dg_intitule"), FieldPanel("dg_responsable"), FieldPanel("dg_photo")],
                         heading="Direction générale"),
         FieldPanel("rattachements"),

@@ -80,14 +80,17 @@ class SiteTests(TestCase):
         self.assertContains(self.client.get("/"), "Qui sommes-nous")
 
     def test_roles_et_validation(self):
-        self.assertTrue(Group.objects.filter(name="Éditeurs").exists())
-        self.assertTrue(Group.objects.filter(name="Contributeurs").exists())
+        from apps.core.roles import DSSI, PUBLICATION, REDACTION
+
+        for nom in (PUBLICATION, REDACTION, DSSI):
+            self.assertTrue(Group.objects.filter(name=nom).exists())
+        self.assertFalse(Group.objects.filter(name__in=["Editors", "Moderators"]).exists())
         accueil = Page.objects.get(slug="accueil")
         self.assertEqual(accueil.get_workflow(), Workflow.objects.get(name="Validation communication"))
 
     def test_contributeur_ne_peut_pas_publier(self):
         user = User.objects.create_user("contrib", password="motdepasse-solide-2026")
-        user.groups.add(Group.objects.get(name="Contributeurs"))
+        user.groups.add(Group.objects.get(name="Communication – Rédaction"))
         page = Page.objects.get(slug="la-sogeb")
         perms = page.permissions_for_user(user)
         self.assertTrue(perms.can_edit())
@@ -103,13 +106,16 @@ class SiteTests(TestCase):
         self.assertTrue(organigramme.live)  # organigramme officiel transmis par la Direction
         reponse = self.client.get("/la-sogeb/organigramme/")
         self.assertContains(reponse, "Direction générale")
+        self.assertContains(reponse, "Conseil d&#x27;administration")
         self.assertContains(reponse, "Direction technique")
         self.assertContains(reponse, "<h1", count=1)
 
     def test_chiffres_et_coordonnees_officiels(self):
         from apps.core.contenu_officiel import COURRIEL
 
-        accueil = self.client.get("/").content.decode()
+        import html
+
+        accueil = html.unescape(self.client.get("/").content.decode())
         for attendu in ["4 365", "Société de Gestion et d'Exploitation du Backbone National", COURRIEL,
                         "629 00 18 74", "tel:+224629001874"]:
             with self.subTest(attendu=attendu):
@@ -141,20 +147,79 @@ class SiteTests(TestCase):
         page.refresh_from_db()
         self.assertIsNone(page.image)
 
-    def test_photos_du_data_center(self):
+    def test_photos_officielles(self):
+        """Une photo officielle en tête de page, pas d'album ; les anciennes photos sont remplacées."""
+        from wagtail.images import get_image_model
+
+        from apps.home.models import HomePage
         from apps.pages.models import InfrastructurePage
 
+        Image = get_image_model()
+        datacenter = InfrastructurePage.objects.get(slug="data-center")
+        self.assertEqual(datacenter.image.title, "Allée des baies du data center SOGEB")
+        self.assertFalse([b for b in datacenter.corps if b.block_type == "galerie"])
+        self.assertTrue(InfrastructurePage.objects.get(slug="backbone-national").image.title.startswith("Déploiement"))
+        self.assertEqual(Image.objects.count(), 8)  # 3 photos de tête + 3 visuels Backbone + 2 accueil
+        call_command("completer_sogeb", verbosity=0)  # relancer n'importe rien de plus
+        self.assertEqual(Image.objects.count(), 8)  # 3 photos de tête + 3 visuels Backbone + 2 accueil
+        self.assertNotContains(self.client.get("/"), 'class="mosaique"')
+        accueil = HomePage.objects.first()
+        self.assertEqual(accueil.presentation_image.title, "Salle des baies du data center Tier III")
+        self.assertEqual(accueil.presentation_vignette.title, "La fibre du Backbone national")
+        backbone = InfrastructurePage.objects.get(slug="backbone-national")
+        self.assertEqual([b.value["titre"] for b in backbone.corps if b.block_type == "texte_image"],
+                         ["Une architecture redondante", "Une énergie sécurisée", "Sécurité et supervision"])
+
+    def test_anciennes_photos_remplacees(self):
+        """Base d'une version précédente : ancienne photo + album → photo officielle, album retiré."""
+        from wagtail.images import get_image_model
+        from wagtail.images.tests.utils import get_test_image_file
+
+        from apps.core.management.commands import completer_sogeb
+        from apps.pages.models import InfrastructurePage
+
+        Image = get_image_model()
+        Image.objects.all().delete()
+        ancienne = Image.objects.create(title="Conteneurs techniques d'énergie du data center", file=get_test_image_file())
         page = InfrastructurePage.objects.get(slug="data-center")
-        self.assertTrue(page.image.title.startswith("Allée des baies"))
-        galeries = [b for b in page.corps if b.block_type == "galerie"]
-        self.assertEqual(len(galeries), 1)
-        self.assertEqual(len(galeries[0].value["images"]), 4)
-        reponse = self.client.get("/data-center/")
-        self.assertContains(reponse, "Le data center en images")
-        self.assertNotContains(reponse, "HUAWEI")
-        call_command("completer_sogeb", verbosity=0)  # relancer ne duplique pas l'album
+        page.image = ancienne
+        page.corps = list(page.corps.get_prep_value()) + [
+            {"type": "galerie", "value": {"titre": "Le data center en images", "images": [ancienne.pk]}}]
+        page.save_revision().publish()
+        call_command("completer_sogeb", verbosity=0)
         page.refresh_from_db()
-        self.assertEqual(len([b for b in page.corps if b.block_type == "galerie"]), 1)
+        self.assertEqual(page.image.title, completer_sogeb.PHOTOS["data-center"][1])
+        self.assertFalse([b for b in page.corps if b.block_type == "galerie"])
+        self.assertFalse(Image.objects.filter(pk=ancienne.pk).exists())
+
+    def test_tutelle_simandou_et_interconnexions(self):
+        tutelle = "Ministère de la Communication, de l&#x27;Économie numérique et de l&#x27;Innovation"
+        accueil = self.client.get("/")
+        self.assertContains(accueil, "logo-mceni")
+        self.assertContains(accueil, tutelle)
+        self.assertContains(accueil, "logo-simandou-2040")
+        self.assertContains(self.client.get("/la-sogeb/"), tutelle)
+        # Pas de rubrique Simandou 2040 : juste le logo
+        self.assertEqual(self.client.get("/simandou-2040/").status_code, 404)
+        self.assertContains(accueil, 'class="international"')
+        self.assertNotContains(self.client.get("/backbone-national/"), 'class="carte-guinee"')
+        backbone = self.client.get("/backbone-national/")
+        self.assertContains(backbone, 'class="drapeau"', count=6)
+
+    def test_organigramme_sans_direction_generale_adjointe(self):
+        from apps.pages.models import OrganigrammePage
+        page = OrganigrammePage.objects.first()
+        version = page.get_latest_revision_as_object()
+        version.rattachements = list(version.rattachements.get_prep_value()) + [
+            {"type": "entite", "value": {"intitule": "Direction générale adjointe", "sigle": "", "responsable": "",
+                                         "photo": None}}]
+        version.save_revision().publish()
+        self.assertContains(self.client.get(page.url), "Direction générale adjointe")
+        call_command("completer_sogeb", verbosity=0)
+        reponse = self.client.get(page.url)
+        self.assertNotContains(reponse, "adjointe")
+        self.assertContains(reponse, "Conseil d&#x27;administration")
+        self.assertContains(reponse, "Direction du contrôle de gestion")
 
     def test_liens_infrastructures_du_pied_de_page(self):
         accueil = self.client.get("/")

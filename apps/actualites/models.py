@@ -37,8 +37,8 @@ class NewsIndexPage(Page):
 
 
 class NewsPage(Page):
-    date_publication = models.DateField("Date", default=timezone.localdate)
-    categorie = models.CharField("Catégorie", max_length=20, choices=CATEGORIES, default="actualite")
+    date_publication = models.DateField("Date", default=timezone.localdate, db_index=True)
+    categorie = models.CharField("Catégorie", max_length=20, choices=CATEGORIES, default="actualite", db_index=True)
     image = models.ForeignKey("wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     chapo = models.TextField("Chapô", max_length=300, help_text="Résumé affiché dans les listes (2 à 3 phrases).")
     corps = StreamField(CorpsBlock(), blank=True)

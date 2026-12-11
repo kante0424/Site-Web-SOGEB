@@ -1,2 +1,24 @@
+{% load sogeb_tags %}{% if value.titre and "interconnexion" in value.titre|lower %}
+{# Pays interconnectés : fiches pays avec leur drapeau #}
+<section class="interco" id="{{ value.titre|slugify }}" aria-labelledby="{{ value.titre|slugify }}-titre">
+  <header class="interco__entete">
+    <p class="surtitre surtitre--vert">Ouverture régionale</p>
+    <h2 id="{{ value.titre|slugify }}-titre">{{ value.titre }}</h2>
+    <p class="interco__intro">Le Backbone national se prolonge au-delà des frontières : {{ value.elements|length }} pays voisins sont reliés à la Guinée par la fibre optique.</p>
+  </header>
+  <div class="interco__grille">
+    <ul class="interco__pays">
+      {% for e in value.elements %}
+      <li class="pays anime" style="--d:{{ forloop.counter0 }}">
+        <span class="pays__drapeau">{% drapeau e 54 %}</span>
+        <span class="pays__texte"><strong>{{ e }}</strong><small>Liaison fibre transfrontalière</small></span>
+        <span class="pays__statut" aria-hidden="true"><span class="point-pulse"></span></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% else %}
 {% if value.titre %}<h2 id="{{ value.titre|slugify }}">{{ value.titre }}</h2>{% endif %}
 <ul class="liste-colonnes">{% for e in value.elements %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endif %}

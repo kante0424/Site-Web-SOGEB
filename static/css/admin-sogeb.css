@@ -1,0 +1,116 @@
+/* Administration SOGEB : couleurs de la charte et tableau de bord. Chargé par apps/supervision/wagtail_hooks.py. */
+:root {
+  /* Vert foncé SOGEB (#06472a) pour la barre latérale, vert de la charte (#0d9541) pour les boutons */
+  --w-color-primary-hue: 152; --w-color-primary-saturation: 84%; --w-color-primary-lightness: 15%;
+  --w-color-secondary-hue: 143; --w-color-secondary-saturation: 84%; --w-color-secondary-lightness: 32%;
+  --sogeb-or: #f6bd37; --sogeb-ok: #0d9541; --sogeb-attention: #b7790a; --sogeb-critique: #c4320a;
+}
+
+/* ---- Tuiles de raccourcis ---- */
+.sogeb-accueil { margin: 0 0 2.5rem; }
+.sogeb-accueil__titre { font-size: 1.35rem; margin: 0 0 1rem; }
+.sogeb-tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.sogeb-tuile { display: flex; gap: .9rem; align-items: center; height: 100%; padding: 1rem 1.1rem; border: 1px solid var(--w-color-border-furniture); border-radius: .6rem; background: var(--w-color-surface-page); color: var(--w-color-text-label); text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.sogeb-tuile:hover, .sogeb-tuile:focus-visible { border-color: var(--w-color-secondary); box-shadow: 0 6px 18px -10px rgba(6, 71, 42, .45); transform: translateY(-2px); color: var(--w-color-text-label); }
+.sogeb-tuile strong { display: block; font-size: 1rem; }
+.sogeb-tuile small { display: block; color: var(--w-color-text-meta); font-size: .82rem; margin-top: .15rem; }
+.sogeb-tuile__icone { flex: none; width: 2.6rem; height: 2.6rem; border-radius: .55rem; display: inline-flex; align-items: center; justify-content: center; background: hsl(143 60% 93%); color: var(--w-color-secondary); }
+.sogeb-tuile__icone .icon { width: 1.3rem; height: 1.3rem; }
+.w-theme-dark .sogeb-tuile__icone { background: hsl(143 40% 20%); color: #8fe0b0; }
+
+/* ---- Pastilles et bilan ---- */
+.sogeb-pastille { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; background: #e8ece9; color: #3d4a43; }
+.sogeb-pastille--ok { background: #e3f3e9; color: #08602c; }
+.sogeb-pastille--attention { background: #fdf1d3; color: #7a5600; }
+.sogeb-pastille--critique, .sogeb-pastille--erreur { background: #fde4dc; color: #9a2405; }
+.sogeb-bilan { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: .6rem; border: 1px solid var(--w-color-border-furniture); border-left: 6px solid var(--sogeb-ok); }
+.sogeb-bilan > div { flex: 1; display: flex; flex-direction: column; gap: .15rem; }
+.sogeb-bilan > div span { color: var(--w-color-text-meta); font-size: .85rem; }
+.sogeb-bilan--attention { border-left-color: var(--sogeb-attention); }
+.sogeb-bilan--critique { border-left-color: var(--sogeb-critique); }
+.sogeb-bilan--grand strong { font-size: 1.25rem; }
+.sogeb-bilan__voyant { width: .9rem; height: .9rem; border-radius: 50%; background: var(--sogeb-ok); box-shadow: 0 0 0 5px hsl(143 60% 90%); flex: none; }
+.sogeb-bilan--attention .sogeb-bilan__voyant { background: var(--sogeb-attention); box-shadow: 0 0 0 5px #fdf1d3; }
+.sogeb-bilan--critique .sogeb-bilan__voyant { background: var(--sogeb-critique); box-shadow: 0 0 0 5px #fde4dc; animation: sogeb-pulse 1.6s infinite; }
+@keyframes sogeb-pulse { 50% { box-shadow: 0 0 0 9px rgba(196, 50, 10, .12); } }
+.sogeb-liste-courte { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .2rem; }
+.sogeb-lien-controle { display: block; padding: .35rem .5rem; border-radius: .4rem; color: inherit; text-decoration: none; }
+.sogeb-lien-controle:hover, .sogeb-lien-controle:focus-visible { background: rgba(13, 149, 65, .08); color: inherit; }
+
+/* ---- Page « État du site » ---- */
+.sogeb-etat { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 1.4rem; }
+.sogeb-etat .button .icon { margin-right: .4rem; }
+.sogeb-compteurs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+.sogeb-compteur { border: 1px solid var(--w-color-border-furniture); border-radius: .6rem; padding: .9rem 1.1rem; display: flex; flex-direction: column; }
+.sogeb-compteur strong { font-size: 2rem; line-height: 1.1; }
+.sogeb-compteur span { color: var(--w-color-text-meta); font-size: .85rem; }
+.sogeb-compteur--ok strong { color: var(--sogeb-ok); }
+.sogeb-compteur--attention strong { color: var(--sogeb-attention); }
+.sogeb-compteur--critique strong { color: var(--sogeb-critique); }
+.sogeb-grille { columns: 3 320px; column-gap: 1.2rem; }
+.sogeb-grille > .sogeb-carte { break-inside: avoid; margin-bottom: 1.2rem; }
+.sogeb-panneau { padding: 0 0 .4rem; }
+.sogeb-panneau .sogeb-liste-courte { padding: 0 .3rem; }
+.sogeb-carte { border: 1px solid var(--w-color-border-furniture); border-radius: .6rem; padding: 1.1rem 1.25rem; background: var(--w-color-surface-page); }
+.sogeb-carte h2 { font-size: 1.1rem; margin: 0 0 .8rem; }
+.sogeb-carte__entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.sogeb-carte__actions { display: flex; gap: .5rem; align-items: center; }
+.sogeb-controles { list-style: none; margin: 0; padding: 0; }
+.sogeb-controles > li { border-top: 1px solid var(--w-color-border-furniture); }
+.sogeb-controles > li:first-child { border-top: 0; }
+.sogeb-controle > summary { list-style: none; cursor: pointer; display: block; padding: .7rem 2rem .7rem .5rem; margin: 0 -.5rem; border-radius: .4rem; position: relative; transition: background-color .15s; }
+.sogeb-controle > summary::-webkit-details-marker { display: none; }
+.sogeb-controle > summary::after { content: ""; position: absolute; right: .8rem; top: 1.05rem; width: .5rem; height: .5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .55; transition: transform .2s; }
+.sogeb-controle[open] > summary::after { transform: rotate(-135deg); top: 1.3rem; }
+.sogeb-controle > summary:hover, .sogeb-controle > summary:focus-visible { background: var(--w-color-surface-menus, rgba(127, 127, 127, .08)); background: rgba(13, 149, 65, .08); }
+.sogeb-controle__ligne { display: flex; gap: .6rem; align-items: center; }
+.sogeb-controle__resume { display: block; margin-top: .3rem; font-size: .9rem; }
+.sogeb-controle__corps { margin: 0 0 .9rem; padding: .75rem .9rem; border-radius: .45rem; background: rgba(127, 127, 127, .08); border-left: 3px solid var(--sogeb-ok); font-size: .88rem; animation: sogeb-ouverture .2s ease-out; }
+.sogeb-controle--attention .sogeb-controle__corps { border-left-color: var(--sogeb-attention); }
+.sogeb-controle--critique .sogeb-controle__corps { border-left-color: var(--sogeb-critique); }
+.sogeb-controle--info .sogeb-controle__corps { border-left-color: #8a9a92; }
+.sogeb-controle__corps p { margin: 0 0 .5rem; }
+.sogeb-controle__corps p:last-child { margin-bottom: 0; }
+.sogeb-controle__details { margin: 0 0 .5rem 1.1rem; display: grid; gap: .2rem; word-break: break-word; }
+.sogeb-controle__action { font-weight: 500; }
+.sogeb-controle__action .icon, .sogeb-controle__rien .icon, .sogeb-filtre .icon { width: .95rem; height: .95rem; vertical-align: -2px; }
+.sogeb-controle__rien { color: var(--sogeb-ok); }
+@keyframes sogeb-ouverture { from { opacity: 0; transform: translateY(-4px); } }
+.sogeb-filtre p { margin: 0; color: var(--w-color-text-meta); }
+.sogeb-filtre a { font-weight: 600; }
+/* Compteurs cliquables */
+a.sogeb-compteur { text-decoration: none; color: inherit; transition: border-color .2s, box-shadow .2s, transform .2s; }
+a.sogeb-compteur:hover, a.sogeb-compteur:focus-visible { border-color: var(--w-color-secondary); transform: translateY(-2px); box-shadow: 0 6px 18px -10px rgba(6, 71, 42, .45); }
+.sogeb-compteur small { margin-top: .35rem; font-size: .78rem; font-weight: 600; color: var(--w-color-secondary); }
+.sogeb-compteur--actif { border-width: 2px; border-color: var(--w-color-secondary); background: rgba(13, 149, 65, .07); }
+.sogeb-compteurs > li { display: flex; }
+.sogeb-compteurs > li > a { flex: 1; }
+.sogeb-journal details { margin-top: .35rem; font-size: .85rem; }
+.sogeb-journal summary { cursor: pointer; color: var(--w-color-secondary); font-weight: 600; }
+.sogeb-journal pre { white-space: pre-wrap; max-height: 18rem; overflow: auto; font-size: .75rem; background: var(--w-color-surface-field-inactive); padding: .6rem; border-radius: .4rem; }
+.sogeb-journal__resolu { opacity: .6; }
+.sogeb-aide-texte { color: var(--w-color-text-meta); font-size: .88rem; margin-top: 0; }
+.sogeb-vide { display: flex; gap: .5rem; align-items: center; color: var(--sogeb-ok); font-weight: 600; }
+.sogeb-vide .icon { width: 1.2rem; height: 1.2rem; }
+
+/* ---- Aide rapide ---- */
+.sogeb-aide { padding: 0 .5rem; }
+.sogeb-aide details { border-top: 1px solid var(--w-color-border-furniture); padding: .65rem 0; }
+.sogeb-aide details:first-child { border-top: 0; }
+.sogeb-aide summary { cursor: pointer; font-weight: 600; }
+.sogeb-aide ol { margin: .5rem 0 0 1.2rem; display: grid; gap: .3rem; font-size: .92rem; }
+
+@media (max-width: 800px) { .sogeb-compteurs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- Bandeau « où suis-je ? » en haut de chaque rubrique ---- */
+.sogeb-rubrique { display: flex; align-items: center; gap: 1rem 1.4rem; flex-wrap: wrap; margin: 0; padding: .7rem clamp(1rem, 3vw, 2.5rem); background: linear-gradient(90deg, rgba(13, 149, 65, .10), rgba(246, 189, 55, .08)); border-bottom: 1px solid var(--w-color-border-furniture); }
+.sogeb-rubrique__retour, .sogeb-rubrique__site { flex: none; display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .85rem; border-radius: 999px; font-weight: 600; font-size: .88rem; text-decoration: none; transition: background-color .15s, transform .15s; }
+.sogeb-rubrique__retour { background: var(--w-color-primary); color: #fff; }
+.sogeb-rubrique__retour:hover, .sogeb-rubrique__retour:focus-visible { background: var(--w-color-secondary); color: #fff; transform: translateX(-2px); }
+.sogeb-rubrique__site { border: 1px solid var(--w-color-border-furniture); color: var(--w-color-text-label); background: var(--w-color-surface-page); }
+.sogeb-rubrique__site:hover { border-color: var(--w-color-secondary); color: var(--w-color-secondary); }
+.sogeb-rubrique .icon { width: 1rem; height: 1rem; }
+.sogeb-rubrique__texte { flex: 1 1 20rem; display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.sogeb-rubrique__texte strong { font-size: .98rem; }
+.sogeb-rubrique__texte span { font-size: .84rem; color: var(--w-color-text-meta); line-height: 1.4; }
+@media (max-width: 700px) { .sogeb-rubrique__site span { display: none; } }

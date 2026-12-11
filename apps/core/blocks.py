@@ -180,3 +180,4 @@ class DirectionBlock(EntiteBlock):
     class Meta:
         icon = "group"
         label = "Direction"
+

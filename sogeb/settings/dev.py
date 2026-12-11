@@ -12,6 +12,10 @@ TUNNEL = os.environ.get("SOGEB_TUNNEL") == "1"
 
 DEBUG = not TUNNEL
 
+# La double authentification reste active sur le poste (le lien tunnel expose l'administration).
+# Pour la couper le temps d'un essai local : définir SOGEB_2FA=0 avant de lancer le site.
+
+
 def _cle_secrete_locale():
     """Clé propre à ce poste, créée au premier lancement dans un fichier non versionné.
 
