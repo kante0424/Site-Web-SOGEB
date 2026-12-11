@@ -15,69 +15,26 @@ from apps.home.contenu_par_defaut import MISSIONS
 from apps.pages.models import OrganigrammePage, StandardPage
 
 
-PHOTO_SIEGE = Path(__file__).resolve().parents[2] / "ressources" / "siege-sogeb.jpg"
-TITRE_PHOTO_SIEGE = "Siège de la SOGEB"
-# Photos du data center retouchées (novembre 2026) ; le titre sert aussi de texte alternatif
-DOSSIER_PHOTOS = PHOTO_SIEGE.parent / "datacenter"
-PHOTOS_DATACENTER = [
-    ("baies.jpg", "Allée des baies serveurs du data center SOGEB"),
-    ("incendie.jpg", "Système d'extinction automatique d'incendie du data center"),
-    ("batteries.jpg", "Salle des batteries assurant la continuité électrique"),
-    ("conteneurs.jpg", "Conteneurs techniques d'énergie du data center"),
+RESSOURCES = Path(__file__).resolve().parents[2] / "ressources"
+
+# Photos officielles transmises par la Direction (décembre 2026) : une seule photo par page, en tête.
+# Le titre sert aussi de texte alternatif. Les galeries détaillées viendront plus tard dans les actualités.
+PHOTOS = {
+    "data-center": ("photos/data-center.jpg", "Allée des baies du data center SOGEB"),
+    "backbone-national": ("photos/backbone.jpg", "Déploiement de la fibre optique du Backbone national"),
+    "la-sogeb": ("photos/siege.jpg", "Siège de la SOGEB"),
+}
+# Photos importées par les versions précédentes, remplacées par les officielles ci-dessus
+ANCIENNES_PHOTOS = [
+    "Siège de la SOGEB", "Allée des baies serveurs du data center SOGEB",
+    "Système d'extinction automatique d'incendie du data center", "Salle des batteries assurant la continuité électrique",
+    "Conteneurs techniques d'énergie du data center",
+    "Supervision de l'énergie et de l'environnement du data center", "Architecture des services du data center SOGEB",
+    "Déroulage de la fibre optique sur un chantier du Backbone national", "Écran de supervision du réseau Backbone",
+    "Carte du Backbone national de Guinée (janvier 2020)",
 ]
+TITRE_PHOTO_SIEGE = PHOTOS["la-sogeb"][1]
 
-# Photos publiées par la SOGEB sur sa page Facebook (décembre 2026). Les visuels générés par IA ne sont pas repris.
-DOSSIER_BACKBONE = PHOTO_SIEGE.parent / "backbone"
-PHOTOS_BACKBONE = [
-    ("chantier-fibre.jpg", "Déroulage de la fibre optique sur un chantier du Backbone national"),
-    ("supervision-reseau.jpg", "Écran de supervision du réseau Backbone"),
-    ("carte-backbone-2020.jpg", "Carte du Backbone national de Guinée (janvier 2020)"),
-]
-PHOTOS_DATACENTER_SUPPLEMENT = [
-    ("supervision-energie.jpg", "Supervision de l'énergie et de l'environnement du data center"),
-    ("architecture-services.jpg", "Architecture des services du data center SOGEB"),
-]
-
-# Simandou 2040 : faits publics (loi-plan adoptée par le CNT le 5 mars 2026, site officiel simandou2040.gn).
-# La liste des partenaires n'est pas encore connue : une phrase d'attente la remplace.
-SIMANDOU = dict(
-    title="Simandou 2040", slug="simandou-2040", show_in_menus=True,
-    seo_title="Simandou 2040 et le numérique – SOGEB",
-    search_description="Simandou 2040, le programme de transformation de la Guinée, et la place du Backbone national "
-                       "et du data center de la SOGEB dans son pilier infrastructures et technologies.",
-    introduction="Simandou 2040 est le programme national de transformation économique et sociale de la Guinée à "
-                 "l'horizon 2040. Le numérique y figure dans le pilier « Infrastructures, transports et technologies ».",
-)
-
-
-def _corps_simandou():
-    return [
-        ("chiffres", {"titre": "Le programme en chiffres", "chiffres": [
-            {"valeur": "200", "unite": "Md $", "libelle": "d'investissements prévus"},
-            {"valeur": "122", "unite": "", "libelle": "méga-projets"},
-            {"valeur": "5", "unite": "", "libelle": "piliers stratégiques"},
-            {"valeur": "95", "unite": "%", "libelle": "de couverture numérique visée en 2040"},
-        ]}),
-        _section("Un programme national",
-                 "Issu des orientations données en Conseil des ministres le 30 mai 2024, Simandou 2040 a été remis au "
-                 "Président de la République le 28 octobre 2025. Le Conseil national de la transition a adopté la "
-                 "loi-plan 2026-2040 et la loi-programme 2026-2030 le 5 mars 2026.",
-                 "Le programme s'organise en trois phases : les infrastructures (2025-2030), la transformation "
-                 "industrielle (2030-2035), puis la diversification et l'intégration régionale (2035-2040)."),
-        ("liste", {"titre": "Les cinq piliers", "elements": [
-            "Agriculture, industrie alimentaire et commerce", "Éducation et culture",
-            "Infrastructures, transports et technologies", "Économie, finance et assurance", "Santé et bien-être"]}),
-        _section("La place du numérique",
-                 "Le pilier « Infrastructures, transports et technologies » vise une couverture numérique de 95 % du "
-                 "territoire d'ici 2040. Le Backbone national à fibre optique, qui relie déjà les 10 régions et les "
-                 "44 préfectures, et le data center Tier III que la SOGEB gère et exploite constituent le socle de "
-                 "cette ambition."),
-        _section("Nos partenaires",
-                 "La liste des partenaires associés à la SOGEB dans le cadre de Simandou 2040 sera publiée "
-                 "prochainement."),
-        ("bouton", {"texte": "Site officiel Simandou 2040", "page": None,
-                    "lien_externe": "https://www.simandou2040.gn/"}),
-    ]
 
 
 def _direction(intitule, *services):
@@ -187,12 +144,8 @@ class Command(BaseCommand):
         elif self.retirer_direction_adjointe(organigramme):
             self.stdout.write(self.style.SUCCESS("Organigramme : Direction générale adjointe retirée."))
 
-        self.ajouter_photo_siege(sogeb)
-        self.ajouter_photos_datacenter()
-        self.completer_album_datacenter()
-        simandou = self.ajouter_page_simandou(sogeb.get_parent())
-        if self.ajouter_photos_backbone():
-            self.garnir_accueil(simandou)
+        self.retirer_page_simandou()
+        self.mettre_photos_officielles()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -212,141 +165,74 @@ class Command(BaseCommand):
 
         return _modifier_page(organigramme, retirer)
 
-    def ajouter_photo_siege(self, sogeb):
-        """Photo du siège (provisoire, en attendant les photos officielles) en tête de la page « La SOGEB »."""
-        photo = _importer_photo(TITRE_PHOTO_SIEGE, PHOTO_SIEGE)
-        if not photo:
-            return
+    def retirer_page_simandou(self):
+        """La rubrique « Simandou 2040 » ajoutée le 11/12/2026 est remplacée par le logo du programme sur l'accueil."""
+        from wagtail.models import Page
 
-        def placer(version):
-            if version.image_id is not None:
-                return False
-            version.image = photo
-            return True
+        for page in Page.objects.filter(slug="simandou-2040"):
+            page.delete()
+            self.stdout.write(self.style.SUCCESS("Rubrique « Simandou 2040 » retirée (logo affiché sur l'accueil)."))
 
-        if _modifier_page(sogeb, placer):
-            self.stdout.write(self.style.SUCCESS("Photo du siège ajoutée à la page « La SOGEB »."))
-
-    def ajouter_photos_datacenter(self):
-        """Photos du data center : la première en tête de page, toutes dans un album en fin de page."""
-        from apps.pages.models import InfrastructurePage
-
-        page = InfrastructurePage.objects.filter(slug="data-center").first()
-        if not page:
-            return
-        photos = [p for p in (_importer_photo(t, DOSSIER_PHOTOS / f) for f, t in PHOTOS_DATACENTER) if p]
-        if not photos:
-            return  # déjà importées : si elles ont été changées dans l'administration, on n'y touche plus
-
-        def completer(version):
-            if version.image_id is None:
-                version.image = photos[0]
-            blocs = version.corps.get_prep_value()
-            if not any(b["type"] == "galerie" for b in blocs):
-                blocs.append({"type": "galerie", "value": {"titre": "Le data center en images",
-                                                           "images": [p.pk for p in photos]}})
-                version.corps = blocs
-            return True
-
-        _modifier_page(page, completer)
-        self.stdout.write(self.style.SUCCESS("Photos du data center ajoutées (en-tête et album)."))
-
-    def completer_album_datacenter(self):
-        """Ajoute les captures de supervision et d'architecture à l'album du data center (une seule fois)."""
-        from apps.pages.models import InfrastructurePage
-
-        page = InfrastructurePage.objects.filter(slug="data-center").first()
-        if not page:
-            return
-        photos = [p for p in (_importer_photo(t, DOSSIER_PHOTOS / f) for f, t in PHOTOS_DATACENTER_SUPPLEMENT) if p]
-        if not photos:
-            return
-
-        def completer(version):
-            blocs = version.corps.get_prep_value()
-            album = next((b for b in blocs if b["type"] == "galerie"), None)
-            if album:
-                album["value"]["images"] = list(album["value"]["images"]) + [p.pk for p in photos]
-            else:
-                blocs.append({"type": "galerie", "value": {"titre": "Le data center en images",
-                                                           "images": [p.pk for p in photos]}})
-            version.corps = blocs
-            return True
-
-        _modifier_page(page, completer)
-        self.stdout.write(self.style.SUCCESS("Album du data center complété (supervision, architecture)."))
-
-    def ajouter_photos_backbone(self):
-        """Photos du Backbone : le chantier en tête de page, toutes dans un album. Renvoie True au premier import."""
-        from apps.pages.models import InfrastructurePage
-
-        photos = [p for p in (_importer_photo(t, DOSSIER_BACKBONE / f) for f, t in PHOTOS_BACKBONE) if p]
-        if not photos:
-            return False
-        page = InfrastructurePage.objects.filter(slug="backbone-national").first()
-        if page:
-            def completer(version):
-                if version.image_id is None:
-                    version.image = photos[0]
-                blocs = version.corps.get_prep_value()
-                if not any(b["type"] == "galerie" for b in blocs):
-                    blocs.append({"type": "galerie", "value": {"titre": "Le Backbone en images",
-                                                               "images": [p.pk for p in photos]}})
-                    version.corps = blocs
-                return True
-
-            _modifier_page(page, completer)
-            self.stdout.write(self.style.SUCCESS("Photos du Backbone ajoutées (en-tête et album)."))
-        return True
-
-    def ajouter_page_simandou(self, accueil):
-        """Page « Simandou 2040 » au premier niveau du menu, si elle n'existe pas encore."""
-        existante = StandardPage.objects.filter(slug=SIMANDOU["slug"]).first()
-        if existante or accueil is None:
-            return existante
-        page = StandardPage(corps=_corps_simandou(), **SIMANDOU)
-        accueil.specific.add_child(instance=page)
-        page.save_revision().publish()
-        self.stdout.write(self.style.SUCCESS("Page « Simandou 2040 » créée et publiée."))
-        return page
-
-    def garnir_accueil(self, simandou):
-        """Accueil : photo du siège dans « Qui sommes-nous », mosaïque de six photos, lien vers Simandou 2040.
-        Appelée une seule fois (au premier import des photos du Backbone) : un choix fait ensuite dans
-        l'administration n'est jamais écrasé."""
+    def mettre_photos_officielles(self):
+        """Une photo officielle en tête des pages Data center, Backbone et La SOGEB, et la photo du siège sur
+        l'accueil. Remplace les anciennes photos importées (et leurs albums), puis les supprime de la médiathèque.
+        Ne fait rien si c'est déjà fait : une photo choisie ensuite dans l'administration n'est jamais écrasée."""
         from wagtail.images import get_image_model
+        from wagtail.models import Page
 
         from apps.home.models import HomePage
 
-        accueil = HomePage.objects.first()
-        if not accueil:
-            return
         Image = get_image_model()
-        par_titre = {i.title: i for i in Image.objects.filter(title__in=[
-            TITRE_PHOTO_SIEGE, *(t for _, t in PHOTOS_DATACENTER), *(t for _, t in PHOTOS_BACKBONE)])}
-        pages = {p.slug: p for p in accueil.get_descendants().filter(
-            slug__in=["la-sogeb", "backbone-national", "data-center"])}
-        mosaique = [
-            (PHOTOS_DATACENTER[0][1], "Le data center Tier III", "data-center"),
-            (PHOTOS_BACKBONE[0][1], "Déploiement de la fibre", "backbone-national"),
-            (TITRE_PHOTO_SIEGE, "Le siège de la SOGEB", "la-sogeb"),
-            (PHOTOS_BACKBONE[1][1], "Supervision du réseau 24 h/24", "backbone-national"),
-            (PHOTOS_DATACENTER[2][1], "Énergie sécurisée", "data-center"),
-            (PHOTOS_DATACENTER[3][1], "Conteneurs d'énergie", "data-center"),
-        ]
+        if Image.objects.filter(title__in=[t for f, t in PHOTOS.values() if t not in ANCIENNES_PHOTOS]).exists():
+            return
+        anciennes = list(Image.objects.filter(title__in=ANCIENNES_PHOTOS))
+        ids_anciens = {i.pk for i in anciennes}
+        # Libère les titres pour que les nouvelles photos puissent les reprendre
+        for image in anciennes:
+            image.title = f"{image.title} (ancienne)"
+            image.save(update_fields=["title"])
+        nouvelles = {slug: _importer_photo(titre, RESSOURCES / fichier) for slug, (fichier, titre) in PHOTOS.items()}
+        if nouvelles.get("data-center"):
+            # Point d'intérêt sous le logo incrusté en haut à droite : les recadrages le laissent hors champ
+            photo = nouvelles["data-center"]
+            photo.focal_point_x, photo.focal_point_y = photo.width // 2, round(photo.height * 0.62)
+            photo.focal_point_width = photo.focal_point_height = photo.width // 3
+            photo.save()
 
-        def garnir(version):
-            if version.presentation_image_id is None and TITRE_PHOTO_SIEGE in par_titre:
-                version.presentation_image = par_titre[TITRE_PHOTO_SIEGE]
-            if not len(version.galerie):
-                version.galerie = [("photo", {"image": par_titre[t], "legende": legende, "lien": pages.get(slug)})
-                                   for t, legende, slug in mosaique if t in par_titre]
-            if version.simandou_page_id is None and simandou:
-                version.simandou_page = simandou
-            return True
+        def ancienne_ou_vide(image_id):
+            return image_id is None or image_id in ids_anciens
 
-        _modifier_page(accueil, garnir)
-        self.stdout.write(self.style.SUCCESS("Accueil : photo du siège, mosaïque de photos et lien Simandou 2040."))
+        for slug, photo in nouvelles.items():
+            page = Page.objects.filter(slug=slug).first()
+            if not page or not photo:
+                continue
+
+            def remplacer(version, photo=photo):
+                if ancienne_ou_vide(version.image_id):
+                    version.image = photo
+                if hasattr(version, "corps"):
+                    blocs = version.corps.get_prep_value()
+                    gardes = [b for b in blocs if not (b["type"] == "galerie" and set(b["value"]["images"]) <= ids_anciens)]
+                    if len(gardes) != len(blocs):
+                        version.corps = gardes
+                return True
+
+            _modifier_page(page, remplacer)
+
+        accueil = HomePage.objects.first()
+        if accueil and nouvelles.get("la-sogeb"):
+            def accueil_photo(version):
+                if not ancienne_ou_vide(version.presentation_image_id):
+                    return False
+                version.presentation_image = nouvelles["la-sogeb"]
+                return True
+
+            _modifier_page(accueil, accueil_photo)
+
+        for image in anciennes:
+            image.delete()
+        self.stdout.write(self.style.SUCCESS("Photos officielles en place (data center, Backbone, siège)."))
+
 
 
 def _importer_photo(titre, chemin):

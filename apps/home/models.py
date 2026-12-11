@@ -3,7 +3,7 @@ from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, Tabbed
 from wagtail.fields import StreamField
 from wagtail.models import Page
 
-from apps.core.blocks import CorpsBlock, MissionBlock, PhotoBlock  # noqa: F401 (MissionBlock : référencé par les migrations)
+from apps.core.blocks import CorpsBlock, MissionBlock  # noqa: F401 (MissionBlock : référencé par les migrations)
 
 
 class HomePage(Page):
@@ -65,28 +65,12 @@ class HomePage(Page):
         "Texte", max_length=240, blank=True,
         default="Nos équipes étudient votre besoin et vous proposent une offre adaptée. Tarifs sur demande.")
     appel_bouton = models.CharField("Texte du bouton", max_length=40, default="Nous contacter")
-    galerie_titre = models.CharField("Titre de la mosaïque", max_length=80, blank=True,
-                                     default="Nos infrastructures en images")
-    galerie = StreamField([("photo", PhotoBlock())], blank=True, max_num=6, verbose_name="Photos",
-                          help_text="Six photos au plus. La première est affichée en grand.")
-    simandou_afficher = models.BooleanField("Afficher la section Simandou 2040", default=True)
-    simandou_titre = models.CharField("Titre", max_length=100, default="Simandou 2040")
-    simandou_texte = models.TextField(
-        "Texte", max_length=600, blank=True,
-        default="Simandou 2040 est le programme national de transformation économique et sociale de la Guinée. "
-                "Il structure 122 méga-projets autour de cinq piliers. Le pilier « Infrastructures, transports et "
-                "technologies » vise une couverture numérique de 95 % du territoire d'ici 2040 : le Backbone "
-                "national et le data center de la SOGEB en sont des fondations.")
-    simandou_piliers = models.TextField(
-        "Piliers", max_length=500, blank=True,
-        default="Agriculture, industrie alimentaire et commerce\nÉducation et culture\n"
-                "Infrastructures, transports et technologies\nÉconomie, finance et assurance\nSanté et bien-être",
-        help_text="Un pilier par ligne. Le pilier qui contient « technologies » est mis en avant.")
-    simandou_partenaires = models.CharField(
-        "Phrase sur les partenaires", max_length=200, blank=True,
-        default="La liste des partenaires associés sera publiée prochainement.")
-    simandou_page = models.ForeignKey("wagtailcore.Page", null=True, blank=True, on_delete=models.SET_NULL,
-                                      related_name="+", verbose_name="Page détaillée")
+    simandou_afficher = models.BooleanField(
+        "Afficher le logo Simandou 2040", default=True,
+        help_text="Logo du programme Simandou 2040 à côté de celui du ministère de tutelle, sous les chiffres clés.")
+    simandou_texte = models.CharField(
+        "Phrase sous le logo", max_length=120, blank=True,
+        default="Société d'État, la SOGEB s'inscrit dans le programme Simandou 2040.")
     missions = StreamField([("mission", MissionBlock())], blank=True, max_num=4,
                            help_text="Les quatre missions affichées sous les chiffres clés.")
     corps = StreamField(CorpsBlock(), blank=True, help_text="Contenus complémentaires, affichés avant les actualités.")
@@ -106,12 +90,9 @@ class HomePage(Page):
                         heading="Qui sommes-nous"),
         MultiFieldPanel([FieldPanel("badge_titre"), FieldPanel("badge_texte")], heading="Pastille sur la photo"),
         MultiFieldPanel([FieldPanel("missions_titre"), FieldPanel("missions")], heading="Nos missions"),
-        MultiFieldPanel([FieldPanel("galerie_titre"), FieldPanel("galerie")], heading="Mosaïque de photos"),
-    ]
-    simandou_panels = [
-        FieldPanel("simandou_afficher"),
-        MultiFieldPanel([FieldPanel("simandou_titre"), FieldPanel("simandou_texte"), FieldPanel("simandou_piliers"),
-                         FieldPanel("simandou_partenaires"), FieldPanel("simandou_page")], heading="Section Simandou 2040"),
+        MultiFieldPanel([FieldPanel("simandou_afficher"), FieldPanel("simandou_texte")],
+                        heading="Tutelle et Simandou 2040",
+                        help_text="Le nom du ministère se modifie dans Paramètres > Paramètres du site."),
     ]
     offre_panels = [
         MultiFieldPanel([FieldPanel("piliers_titre"), FieldPanel("backbone_titre"), FieldPanel("backbone_texte"),
@@ -127,7 +108,6 @@ class HomePage(Page):
         ObjectList(content_panels, heading="Bannière"),
         ObjectList(presentation_panels, heading="Présentation et missions"),
         ObjectList(offre_panels, heading="Offre et contact"),
-        ObjectList(simandou_panels, heading="Simandou 2040"),
         ObjectList(Page.promote_panels, heading="Référencement"),
         ObjectList(Page.settings_panels, heading="Réglages"),
     ])
@@ -151,7 +131,6 @@ class HomePage(Page):
         context["page_sogeb"] = enfants.filter(slug="la-sogeb").first()
         context["page_missions"] = Page.objects.live().public().filter(slug="missions").descendant_of(self).first()
         context["points_presentation"] = [p.strip() for p in self.presentation_points.splitlines() if p.strip()]
-        context["piliers_simandou"] = [p.strip() for p in self.simandou_piliers.splitlines() if p.strip()]
         context["points_confiance"] = [p.strip() for p in self.points_confiance.splitlines() if p.strip()][:3]
         context["dernieres_actualites"] = (
             NewsPage.objects.live().public().exclude(categorie="vie").order_by("-date_publication")[:3]

@@ -48,6 +48,23 @@
 </section>
 {% endif %}
 
+{% if c.tutelle or page.simandou_afficher %}
+<section class="institutions" aria-label="Tutelle et programme national">
+  <div class="conteneur institutions__inner">
+    {% include "includes/tutelle.html" with variante="bande" %}
+    {% if page.simandou_afficher %}
+    <div class="institution">
+      <picture class="institution__logo institution__logo--large">
+        <source srcset="{% static 'img/logo-simandou-2040.webp' %}" type="image/webp">
+        <img src="{% static 'img/logo-simandou-2040.png' %}" alt="Programme Simandou 2040" width="180" height="78" loading="lazy">
+      </picture>
+      {% if page.simandou_texte %}<p class="institution__texte">{{ page.simandou_texte }}</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 {% if page.presentation_titre %}
 <section class="section">
   <div class="conteneur presentation">
@@ -60,7 +77,6 @@
       {% if page.badge_titre %}<div class="presentation__badge"><strong>{{ page.badge_titre }}</strong>{% if page.badge_texte %}<span>{{ page.badge_texte }}</span>{% endif %}</div>{% endif %}
     </div>
     <div class="presentation__texte">
-      {% include "includes/tutelle.html" %}
       <p class="surtitre surtitre--vert">Qui sommes-nous</p>
       <h2 class="section__titre">{{ page.presentation_titre }}</h2>
       <p class="presentation__lead">{{ page.presentation_texte }}</p>
@@ -92,46 +108,6 @@
       {% endfor %}
     </div>
     {% if page_missions %}<p class="section__suite"><a class="lien-fleche" href="{% pageurl page_missions %}">En savoir plus sur nos missions {% icone "fleche" 16 %}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}
-
-{% if page.galerie %}
-<section class="section section--mosaique">
-  <div class="conteneur">
-    <header class="section__entete">
-      <h2 class="section__titre">{{ page.galerie_titre }}</h2>
-    </header>
-    <ul class="mosaique">
-      {% for bloc in page.galerie %}{% with p=bloc.value %}
-      <li class="mosaique__case anime">
-        {% if p.lien %}<a href="{% pageurl p.lien %}">{% endif %}
-        {% if forloop.first %}{% picture p.image format-{webp,jpeg} fill-1200x900-c50 loading="lazy" alt=p.image.title %}
-        {% else %}{% picture p.image format-{webp,jpeg} fill-700x520-c50 loading="lazy" alt=p.image.title %}{% endif %}
-        <span class="mosaique__legende">{{ p.legende }}{% if p.lien %} {% icone "fleche" 16 %}{% endif %}</span>
-        {% if p.lien %}</a>{% endif %}
-      </li>
-      {% endwith %}{% endfor %}
-    </ul>
-  </div>
-</section>
-{% endif %}
-
-{% if page.simandou_afficher %}
-<section class="section simandou" aria-labelledby="simandou-titre">
-  <div class="conteneur simandou__grille">
-    <div class="simandou__texte anime">
-      <p class="surtitre">Programme national</p>
-      <h2 id="simandou-titre" class="section__titre">{{ page.simandou_titre }}</h2>
-      {% if page.simandou_texte %}<p class="simandou__lead">{{ page.simandou_texte }}</p>{% endif %}
-      {% if page.simandou_partenaires %}<p class="simandou__partenaires">{% icone "poignee" 18 %}{{ page.simandou_partenaires }}</p>{% endif %}
-      {% if page.simandou_page %}<a class="bouton bouton--or" href="{% pageurl page.simandou_page %}">Découvrir Simandou 2040 {% icone "fleche" 18 %}</a>{% endif %}
-    </div>
-    {% if piliers_simandou %}
-    <ol class="simandou__piliers">
-      {% for p in piliers_simandou %}<li class="anime{% if "technolog" in p|lower %} simandou__pilier--sogeb{% endif %}"><span class="simandou__numero">{{ forloop.counter }}</span><span>{{ p }}{% if "technolog" in p|lower %}<small>Le Backbone et le data center de la SOGEB y contribuent</small>{% endif %}</span></li>{% endfor %}
-    </ol>
-    {% endif %}
   </div>
 </section>
 {% endif %}

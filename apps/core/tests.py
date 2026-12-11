@@ -147,39 +147,56 @@ class SiteTests(TestCase):
         page.refresh_from_db()
         self.assertIsNone(page.image)
 
-    def test_photos_du_data_center(self):
+    def test_photos_officielles(self):
+        """Une photo officielle en tête de page, pas d'album ; les anciennes photos sont remplacées."""
+        from wagtail.images import get_image_model
+
+        from apps.home.models import HomePage
         from apps.pages.models import InfrastructurePage
 
+        Image = get_image_model()
+        datacenter = InfrastructurePage.objects.get(slug="data-center")
+        self.assertEqual(datacenter.image.title, "Allée des baies du data center SOGEB")
+        self.assertFalse([b for b in datacenter.corps if b.block_type == "galerie"])
+        self.assertTrue(InfrastructurePage.objects.get(slug="backbone-national").image.title.startswith("Déploiement"))
+        self.assertEqual(HomePage.objects.first().presentation_image.title, "Siège de la SOGEB")
+        self.assertEqual(Image.objects.count(), 3)
+        call_command("completer_sogeb", verbosity=0)  # relancer n'importe rien de plus
+        self.assertEqual(Image.objects.count(), 3)
+        self.assertNotContains(self.client.get("/"), 'class="mosaique"')
+
+    def test_anciennes_photos_remplacees(self):
+        """Base d'une version précédente : ancienne photo + album → photo officielle, album retiré."""
+        from wagtail.images import get_image_model
+        from wagtail.images.tests.utils import get_test_image_file
+
+        from apps.core.management.commands import completer_sogeb
+        from apps.pages.models import InfrastructurePage
+
+        Image = get_image_model()
+        Image.objects.all().delete()
+        ancienne = Image.objects.create(title="Conteneurs techniques d'énergie du data center", file=get_test_image_file())
         page = InfrastructurePage.objects.get(slug="data-center")
-        self.assertTrue(page.image.title.startswith("Allée des baies"))
-        galeries = [b for b in page.corps if b.block_type == "galerie"]
-        self.assertEqual(len(galeries), 1)
-        self.assertEqual(len(galeries[0].value["images"]), 6)  # 4 photos + supervision et architecture
-        reponse = self.client.get("/data-center/")
-        self.assertContains(reponse, "Le data center en images")
-        self.assertNotContains(reponse, "HUAWEI")
-        call_command("completer_sogeb", verbosity=0)  # relancer ne duplique pas l'album
+        page.image = ancienne
+        page.corps = list(page.corps.get_prep_value()) + [
+            {"type": "galerie", "value": {"titre": "Le data center en images", "images": [ancienne.pk]}}]
+        page.save_revision().publish()
+        call_command("completer_sogeb", verbosity=0)
         page.refresh_from_db()
-        self.assertEqual(len([b for b in page.corps if b.block_type == "galerie"]), 1)
+        self.assertEqual(page.image.title, completer_sogeb.PHOTOS["data-center"][1])
+        self.assertFalse([b for b in page.corps if b.block_type == "galerie"])
+        self.assertFalse(Image.objects.filter(pk=ancienne.pk).exists())
 
     def test_tutelle_simandou_et_interconnexions(self):
         tutelle = "Ministère de la Communication, de l&#x27;Économie numérique et de l&#x27;Innovation"
         accueil = self.client.get("/")
-        self.assertContains(accueil, "Sous la tutelle du")
+        self.assertContains(accueil, "logo-mceni")
         self.assertContains(accueil, tutelle)
+        self.assertContains(accueil, "logo-simandou-2040")
         self.assertContains(self.client.get("/la-sogeb/"), tutelle)
-        # Section et page Simandou 2040, sans liste de partenaires inventée
-        self.assertContains(accueil, 'id="simandou-titre"')
-        simandou = self.client.get("/simandou-2040/")
-        self.assertContains(simandou, "122")
-        self.assertContains(simandou, "sera publiée prochainement")
-        call_command("completer_sogeb", verbosity=0)  # relancer ne crée pas de seconde page
-        from apps.pages.models import StandardPage
-        self.assertEqual(StandardPage.objects.filter(slug="simandou-2040").count(), 1)
-        # Mosaïque de l'accueil et flux animés de la carte
-        self.assertContains(accueil, 'class="mosaique"')
+        # Pas de rubrique Simandou 2040 : juste le logo
+        self.assertEqual(self.client.get("/simandou-2040/").status_code, 404)
         self.assertContains(accueil, 'class="international"')
-        # Pays interconnectés : fiches avec drapeau
         backbone = self.client.get("/backbone-national/")
         self.assertContains(backbone, 'class="drapeau"', count=6)
 

@@ -1,6 +1,9 @@
-{% load sogeb_tags %}{% with c=settings.core.SiteSettings %}{% if c.tutelle %}
-<p class="tutelle{% if variante %} tutelle--{{ variante }}{% endif %}">
-  <span class="tutelle__icone" aria-hidden="true">{% icone "institution" 20 %}</span>
-  <span class="tutelle__texte"><small>Sous la tutelle du</small>{% if c.tutelle_lien %}<a href="{{ c.tutelle_lien }}" rel="noopener noreferrer" target="_blank">{{ c.tutelle }}</a>{% else %}<strong>{{ c.tutelle }}</strong>{% endif %}</span>
-</p>
+{% load static %}{% with c=settings.core.SiteSettings %}{% if c.tutelle %}
+<div class="institution tutelle{% if variante %} tutelle--{{ variante }}{% endif %}">
+  <picture class="institution__logo">
+    <source srcset="{% static 'img/logo-mceni.webp' %}" type="image/webp">
+    <img src="{% static 'img/logo-mceni.png' %}" alt="Logo du ministère de tutelle" width="64" height="64" loading="lazy">
+  </picture>
+  <p class="institution__texte"><small>Ministère de tutelle</small>{% if c.tutelle_lien %}<a href="{{ c.tutelle_lien }}" rel="noopener noreferrer" target="_blank">{{ c.tutelle }}</a>{% else %}<strong>{{ c.tutelle }}</strong>{% endif %}</p>
+</div>
 {% endif %}{% endwith %}

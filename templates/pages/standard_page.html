@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load wagtailcore_tags wagtailimages_tags sogeb_tags %}
 {% block content %}
-{% if page.slug == "la-sogeb" or page.slug == "missions" or page.slug == "simandou-2040" %}{% include "includes/en_tete_page.html" with introduction=page.introduction image=page.image illustration="reseau" %}
+{% if page.slug == "la-sogeb" or page.slug == "missions" %}{% include "includes/en_tete_page.html" with introduction=page.introduction image=page.image illustration="reseau" %}
 {% else %}{% include "includes/en_tete_page.html" with introduction=page.introduction image=page.image %}{% endif %}
 <div class="section"><div class="conteneur conteneur--large">
   {% include "includes/corps.html" with valeur=page.corps %}
