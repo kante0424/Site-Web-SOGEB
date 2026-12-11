@@ -200,6 +200,7 @@ class SiteTests(TestCase):
         # Pas de rubrique Simandou 2040 : juste le logo
         self.assertEqual(self.client.get("/simandou-2040/").status_code, 404)
         self.assertContains(accueil, 'class="international"')
+        self.assertNotContains(self.client.get("/backbone-national/"), 'class="carte-guinee"')
         backbone = self.client.get("/backbone-national/")
         self.assertContains(backbone, 'class="drapeau"', count=6)
 
