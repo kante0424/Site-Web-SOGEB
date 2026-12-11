@@ -153,6 +153,7 @@ class Command(BaseCommand):
         self.retirer_page_simandou()
         self.mettre_photos_officielles()
         self.illustrer_page_backbone()
+        self.illustrer_page_sogeb()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -265,6 +266,47 @@ class Command(BaseCommand):
 
         _modifier_page(page, illustrer)
         self.stdout.write(self.style.SUCCESS("Page Backbone : trois images ajoutées à droite du texte."))
+
+    def illustrer_page_sogeb(self):
+        """Page « La SOGEB » : « Qui sommes-nous » illustré par la fibre du Backbone, puis un bloc « Un data center
+        Tier III » illustré par la salle des baies (visuels choisis par la Direction). Une seule fois."""
+        import re
+
+        page = StandardPage.objects.filter(slug="la-sogeb").first()
+        if not page:
+            return
+        fibre = _importer_photo("La fibre du Backbone national", RESSOURCES / "photos/la-sogeb-fibre.jpg")
+        salle = _importer_photo("Le data center Tier III de la SOGEB", RESSOURCES / "photos/la-sogeb-datacenter.jpg")
+        if not fibre or not salle:
+            return  # déjà fait
+
+        def bloc(titre, texte, image):
+            return {"type": "texte_image", "value": {"titre": titre, "texte": texte, "image": image.pk,
+                                                     "illustration": "reseau", "image_a_droite": True}}
+
+        def illustrer(version):
+            blocs = version.corps.get_prep_value()
+            nouveaux = []
+            for b in blocs:
+                if b["type"] == "section" and b["value"].get("titre", "").lower() == "qui sommes-nous":
+                    paragraphes = re.findall(r"<p>.*?</p>", b["value"]["texte"], flags=re.S)
+                    datacenter = [p for p in paragraphes if "data center" in p.lower()]
+                    if datacenter and len(paragraphes) > 1:
+                        reste = [p for p in paragraphes if p not in datacenter]
+                        nouveaux.append(bloc(b["value"]["titre"], "".join(reste), fibre))
+                        nouveaux.append(bloc("Un data center Tier III", "".join(datacenter), salle))
+                    else:
+                        nouveaux.append(bloc(b["value"]["titre"], b["value"]["texte"], fibre))
+                        nouveaux.append(bloc("Un data center Tier III", "<p>La SOGEB dispose d'un data center "
+                                             "Tier III qui héberge et protège les données des opérateurs, des "
+                                             "entreprises et des institutions.</p>", salle))
+                else:
+                    nouveaux.append(b)
+            version.corps = nouveaux
+            return True
+
+        _modifier_page(page, illustrer)
+        self.stdout.write(self.style.SUCCESS("Page « La SOGEB » : images de la fibre et du data center ajoutées."))
 
 
 def _importer_photo(titre, chemin):

@@ -160,10 +160,14 @@ class SiteTests(TestCase):
         self.assertFalse([b for b in datacenter.corps if b.block_type == "galerie"])
         self.assertTrue(InfrastructurePage.objects.get(slug="backbone-national").image.title.startswith("Déploiement"))
         self.assertEqual(HomePage.objects.first().presentation_image.title, "Siège de la SOGEB")
-        self.assertEqual(Image.objects.count(), 6)  # 3 photos de tête + 3 visuels Backbone
+        self.assertEqual(Image.objects.count(), 8)  # 3 photos de tête + 3 visuels Backbone + 2 La SOGEB
         call_command("completer_sogeb", verbosity=0)  # relancer n'importe rien de plus
-        self.assertEqual(Image.objects.count(), 6)  # 3 photos de tête + 3 visuels Backbone
+        self.assertEqual(Image.objects.count(), 8)  # 3 photos de tête + 3 visuels Backbone + 2 La SOGEB
         self.assertNotContains(self.client.get("/"), 'class="mosaique"')
+        from apps.pages.models import StandardPage
+        sogeb = StandardPage.objects.get(slug="la-sogeb")
+        self.assertEqual([b.value["titre"] for b in sogeb.corps if b.block_type == "texte_image"],
+                         ["Qui sommes-nous", "Un data center Tier III"])
         backbone = InfrastructurePage.objects.get(slug="backbone-national")
         self.assertEqual([b.value["titre"] for b in backbone.corps if b.block_type == "texte_image"],
                          ["Une architecture redondante", "Une énergie sécurisée", "Sécurité et supervision"])
