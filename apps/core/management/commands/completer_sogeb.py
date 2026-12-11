@@ -34,6 +34,12 @@ ANCIENNES_PHOTOS = [
     "Carte du Backbone national de Guinée (janvier 2020)",
 ]
 TITRE_PHOTO_SIEGE = PHOTOS["la-sogeb"][1]
+# Page Backbone : une image à droite de trois sections (captures recadrées, sans bandeaux ni logos incrustés)
+IMAGES_BACKBONE = [
+    ("Une architecture redondante", "photos/architecture-services.jpg", "Architecture des services de la SOGEB"),
+    ("Une énergie sécurisée", "photos/supervision-energie.jpg", "Supervision de l'énergie et de l'environnement"),
+    ("Sécurité et supervision", "photos/supervision-reseau.jpg", "Supervision du réseau Backbone"),
+]
 
 
 
@@ -146,6 +152,7 @@ class Command(BaseCommand):
 
         self.retirer_page_simandou()
         self.mettre_photos_officielles()
+        self.illustrer_page_backbone()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -233,6 +240,31 @@ class Command(BaseCommand):
             image.delete()
         self.stdout.write(self.style.SUCCESS("Photos officielles en place (data center, Backbone, siège)."))
 
+
+    def illustrer_page_backbone(self):
+        """Transforme les trois sections de la page Backbone en « texte et image », image à droite. Une seule fois."""
+        from apps.pages.models import InfrastructurePage
+
+        page = InfrastructurePage.objects.filter(slug="backbone-national").first()
+        if not page:
+            return
+        images = {titre: _importer_photo(alt, RESSOURCES / fichier) for titre, fichier, alt in IMAGES_BACKBONE}
+        if not any(images.values()):
+            return  # déjà fait
+
+        def illustrer(version):
+            blocs = version.corps.get_prep_value()
+            for bloc in blocs:
+                image = images.get(bloc["value"].get("titre")) if bloc["type"] == "section" else None
+                if image:
+                    bloc["type"] = "texte_image"
+                    bloc["value"] = {"titre": bloc["value"]["titre"], "texte": bloc["value"]["texte"],
+                                     "image": image.pk, "illustration": "reseau", "image_a_droite": True}
+            version.corps = blocs
+            return True
+
+        _modifier_page(page, illustrer)
+        self.stdout.write(self.style.SUCCESS("Page Backbone : trois images ajoutées à droite du texte."))
 
 
 def _importer_photo(titre, chemin):

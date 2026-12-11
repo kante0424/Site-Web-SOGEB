@@ -478,6 +478,9 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .texte-image { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .texte-image .visuel { aspect-ratio: 3 / 2; }
 .texte-image--inverse .visuel { order: -1; }
+/* Photo ou capture choisie : affichée entière (déjà recadrée), dans un cadre sobre */
+.texte-image .visuel--image { aspect-ratio: auto; background: #0b1f16; border: 1px solid var(--ligne); }
+.texte-image .visuel--image img { height: auto; object-fit: contain; }
 .texte-image h2 { margin-top: 0; }
 .bloc--texte_image + .bloc--texte_image { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
 .bloc--missions + .bloc { margin-top: clamp(2.5rem, 6vw, 4.5rem); }

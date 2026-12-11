@@ -4,8 +4,8 @@
     <h2>{{ value.titre }}</h2>
     <div class="texte">{{ value.texte|richtext }}</div>
   </div>
-  <figure class="visuel">
-    {% if value.image %}{% picture value.image format-{webp,jpeg} fill-900x640 loading="lazy" alt="" %}
+  <figure class="visuel{% if value.image %} visuel--image{% endif %}">
+    {% if value.image %}{% picture value.image format-{webp,jpeg} max-1000x700 loading="lazy" alt=value.image.title %}
     {% else %}{% include "includes/illustration.html" with nom=value.illustration %}{% endif %}
   </figure>
 </div>
