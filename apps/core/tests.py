@@ -178,7 +178,7 @@ class SiteTests(TestCase):
         self.assertEqual(StandardPage.objects.filter(slug="simandou-2040").count(), 1)
         # Mosaïque de l'accueil et flux animés de la carte
         self.assertContains(accueil, 'class="mosaique"')
-        self.assertContains(accueil, "animateMotion")
+        self.assertContains(accueil, 'class="international"')
         # Pays interconnectés : fiches avec drapeau
         backbone = self.client.get("/backbone-national/")
         self.assertContains(backbone, 'class="drapeau"', count=6)

@@ -192,8 +192,10 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee__international-points circle { fill: var(--or-500); stroke: #fff; stroke-width: 2.2; }
 .carte-guinee__international-noms text { fill: #7a5600; font: 700 15px var(--police); paint-order: stroke; stroke: rgba(255, 255, 255, .9); stroke-width: 4px; stroke-linejoin: round; }
 .carte-guinee__liens path { fill: none; stroke: var(--vert-700); stroke-width: 2.4; stroke-linecap: round; opacity: .95; }
-/* Flux de données : points lumineux qui suivent le Backbone puis les extensions jusqu'aux pays voisins */
-.carte-guinee__flux circle { fill: #fff; stroke: var(--or-500); stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(246, 189, 55, .95)) drop-shadow(0 0 7px rgba(13, 149, 65, .55)); }
+/* Flux de données : traits blancs qui défilent sur les grands axes, puis jusqu'aux pays voisins */
+.carte-guinee__flux path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 22; opacity: .9; animation: flux 2.2s linear infinite; animation-delay: calc(var(--j, 0) * -.4s); }
+.carte-guinee__flux path.international { stroke-width: 1.9; }
+@keyframes flux { to { stroke-dashoffset: -52; } }
 .carte-guinee__villes circle { fill: #fff; stroke: var(--vert-600); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
 .carte-guinee__villes circle.majeure { fill: var(--vert-600); stroke: #fff; stroke-width: 2.2; }
 .carte-guinee__villes circle.hub { fill: var(--vert-600); stroke: var(--vert-600); stroke-width: 3; animation: hub 2.4s ease-out infinite; }
@@ -208,7 +210,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee--attente .carte-guinee__noms text,
 .carte-guinee--attente .carte-guinee__international-points circle,
 .carte-guinee--attente .carte-guinee__international-noms text,
-.carte-guinee--attente .carte-guinee__flux { opacity: 0; }
+.carte-guinee--attente .carte-guinee__flux path { opacity: 0; }
 .carte-guinee--animee .carte-guinee__liens path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace .9s cubic-bezier(.45, 0, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 55ms + .2s); }
 .carte-guinee--animee .carte-guinee__villes circle { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--k, 0) * 55ms + .1s); }
 .carte-guinee--animee .carte-guinee__villes circle.hub { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both, hub 2.4s ease-out 1s infinite; }
@@ -217,7 +219,8 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .carte-guinee--animee .carte-guinee__international path.cable { animation: fondu .8s ease-out 3.2s both; }
 .carte-guinee--animee .carte-guinee__international-points circle { animation: apparition-point .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--n, 0) * 120ms + 3.2s); }
 .carte-guinee--animee .carte-guinee__international-noms text { animation: fondu .6s ease-out 3.6s both; }
-.carte-guinee--animee .carte-guinee__flux { animation: fondu 1s ease-out 3.4s both; }
+.carte-guinee--animee .carte-guinee__flux path { animation: fondu-flux .8s ease-out 2.8s both, flux 2.2s linear 2.8s infinite; }
+.carte-guinee--animee .carte-guinee__flux path.international { animation: fondu-flux .8s ease-out 3.8s both, flux 2.2s linear 3.8s infinite; }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes apparition-point { from { opacity: 0; transform: scale(0); } }
 @keyframes fondu { from { opacity: 0; } }
@@ -692,7 +695,6 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 /* ---------- Mouvement réduit : tout s'affiche immédiatement, sans animation ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .carte-guinee__flux { display: none; }
 }
 
 @media print {
