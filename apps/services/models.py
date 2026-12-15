@@ -10,8 +10,10 @@ PILIERS = [("backbone", "Backbone national (transport)"), ("datacenter", "Data c
 
 class ServiceIndexPage(Page):
     introduction = models.TextField(max_length=500, blank=True)
+    image = models.ForeignKey("wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                              help_text="Image en tête de page, à droite du titre.")
 
-    content_panels = Page.content_panels + [FieldPanel("introduction")]
+    content_panels = Page.content_panels + [FieldPanel("introduction"), FieldPanel("image")]
     subpage_types = ["services.ServicePage"]
     max_count = 1
 

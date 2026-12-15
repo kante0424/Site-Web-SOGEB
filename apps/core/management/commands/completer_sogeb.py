@@ -165,6 +165,7 @@ class Command(BaseCommand):
         self.visuels_accueil()
         self.illustrer_page_missions()
         self.montage_mission_exploiter()
+        self.image_page_services()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -375,6 +376,26 @@ class Command(BaseCommand):
 
         _modifier_page(page, remplacer)
         self.stdout.write(self.style.SUCCESS("Page « Nos missions » : montage technicien et pose de fibre."))
+
+    def image_page_services(self):
+        """Page « Services » : la fibre et l'allée des baies côte à côte en tête de page (choix du 15/12/2026)."""
+        from apps.services.models import ServiceIndexPage
+
+        page = ServiceIndexPage.objects.first()
+        if not page:
+            return
+        image = _importer_photo("Fibre optique et data center de la SOGEB", RESSOURCES / "photos/services.jpg")
+        if not image:
+            return  # déjà fait
+
+        def placer(version):
+            if version.image_id is not None:
+                return False
+            version.image = image
+            return True
+
+        _modifier_page(page, placer)
+        self.stdout.write(self.style.SUCCESS("Page « Services » : image fibre et data center en tête."))
 
 
 def _importer_photo(titre, chemin):
