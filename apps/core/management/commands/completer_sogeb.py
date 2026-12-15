@@ -164,6 +164,7 @@ class Command(BaseCommand):
         self.illustrer_page_backbone()
         self.visuels_accueil()
         self.illustrer_page_missions()
+        self.montage_mission_exploiter()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -348,6 +349,32 @@ class Command(BaseCommand):
 
         _modifier_page(page, illustrer)
         self.stdout.write(self.style.SUCCESS("Page « Nos missions » : trois photos ajoutées."))
+
+    def montage_mission_exploiter(self):
+        """« Gérer et exploiter le Backbone national » : le technicien et la pose de fibre côte à côte (15/12/2026).
+        Remplace seulement la photo du technicien posée automatiquement."""
+        from wagtail.images import get_image_model
+
+        page = StandardPage.objects.filter(slug="missions").first()
+        if not page:
+            return
+        montage = _importer_photo("Exploitation et déploiement du Backbone par les équipes SOGEB",
+                                  RESSOURCES / "photos/missions-exploiter-duo.jpg")
+        if not montage:
+            return  # déjà fait
+        ancienne = get_image_model().objects.filter(title=IMAGES_MISSIONS[0][2]).first()
+
+        def remplacer(version):
+            blocs = version.corps.get_prep_value()
+            for b in blocs:
+                if (b["type"] == "texte_image" and b["value"].get("titre") == IMAGES_MISSIONS[0][0]
+                        and b["value"].get("image") in (None, getattr(ancienne, "pk", None))):
+                    b["value"]["image"] = montage.pk
+            version.corps = blocs
+            return True
+
+        _modifier_page(page, remplacer)
+        self.stdout.write(self.style.SUCCESS("Page « Nos missions » : montage technicien et pose de fibre."))
 
 
 def _importer_photo(titre, chemin):
