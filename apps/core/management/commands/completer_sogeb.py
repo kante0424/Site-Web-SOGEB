@@ -165,6 +165,7 @@ class Command(BaseCommand):
         self.visuels_accueil()
         self.illustrer_page_missions()
         self.montage_mission_exploiter()
+        self.mission_exploiter_image_unique()
         self.image_page_services()
 
         for element in corriger_contenus():
@@ -376,6 +377,31 @@ class Command(BaseCommand):
 
         _modifier_page(page, remplacer)
         self.stdout.write(self.style.SUCCESS("Page « Nos missions » : montage technicien et pose de fibre."))
+
+    def mission_exploiter_image_unique(self):
+        """Le montage technicien + pose de fibre rognait trop les deux photos : on revient à la seule photo du
+        technicien, entière (demande du 15/12/2026). Ne touche pas une photo choisie dans l'administration."""
+        from wagtail.images import get_image_model
+
+        page = StandardPage.objects.filter(slug="missions").first()
+        Image = get_image_model()
+        montage = Image.objects.filter(title="Exploitation et déploiement du Backbone par les équipes SOGEB").first()
+        technicien = Image.objects.filter(title=IMAGES_MISSIONS[0][2]).first()
+        if not (page and montage and technicien):
+            return
+
+        def remettre(version):
+            blocs = version.corps.get_prep_value()
+            change = False
+            for b in blocs:
+                if b["type"] == "texte_image" and b["value"].get("image") == montage.pk:
+                    b["value"]["image"] = technicien.pk
+                    change = True
+            version.corps = blocs
+            return change
+
+        if _modifier_page(page, remettre):
+            self.stdout.write(self.style.SUCCESS("Page « Nos missions » : une seule photo (technicien) pour le Backbone."))
 
     def image_page_services(self):
         """Page « Services » : la fibre et l'allée des baies côte à côte en tête de page (choix du 15/12/2026)."""
