@@ -14,6 +14,8 @@ fi
 HOTES="${1:?Indiquer les noms d'hôte autorisés, séparés par des virgules}"
 PREMIER=$(echo "$HOTES" | cut -d, -f1 | tr -d ' ')
 
+# Dossier des sauvegardes créé ici, avant Docker (sinon il appartiendrait à root)
+mkdir -p backups
 umask 077
 CLE=$(openssl rand -base64 60 | tr -d '\n/+=')
 MDP_BASE=$(openssl rand -hex 24)

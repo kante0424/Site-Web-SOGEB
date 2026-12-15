@@ -6,6 +6,8 @@ set -eu
 cd "$(dirname "$0")/.."
 DOSSIER="${DOSSIER_SAUVEGARDE:-./backups}"
 DATE=$(date +%Y-%m-%d_%H%M)
+# Les sauvegardes contiennent les comptes de l'administration : lisibles par le seul compte du serveur
+umask 077
 mkdir -p "$DOSSIER"
 
 docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > "$DOSSIER/base_$DATE.dump"
