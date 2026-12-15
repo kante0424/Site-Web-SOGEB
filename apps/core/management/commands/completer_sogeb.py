@@ -167,6 +167,7 @@ class Command(BaseCommand):
         self.montage_mission_exploiter()
         self.mission_exploiter_image_unique()
         self.mission_exploiter_pose_fibre()
+        self.en_tete_missions()
         self.image_page_services()
         self.image_services_backbone()
 
@@ -434,6 +435,25 @@ class Command(BaseCommand):
 
         if _modifier_page(page, placer):
             self.stdout.write(self.style.SUCCESS("Page « Nos missions » : pose de la fibre pour le Backbone."))
+
+    def en_tete_missions(self):
+        """En-tête de « Nos missions » : la vue aérienne de la ville connectée au lieu de l'illustration fibre
+        (demande du 15/12/2026). Ne remplace pas une image choisie dans l'administration."""
+        page = StandardPage.objects.filter(slug="missions").first()
+        if not page:
+            return
+        image = _importer_photo("Ville connectée par le Backbone national", RESSOURCES / "photos/missions-ville.jpg")
+        if not image:
+            return  # déjà fait
+
+        def placer(version):
+            if version.image_id is not None:
+                return False
+            version.image = image
+            return True
+
+        if _modifier_page(page, placer):
+            self.stdout.write(self.style.SUCCESS("Page « Nos missions » : vue de la ville connectée en en-tête."))
 
     def image_page_services(self):
         """Page « Services » : la fibre et l'allée des baies côte à côte en tête de page (choix du 15/12/2026)."""
