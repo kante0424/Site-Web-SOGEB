@@ -167,6 +167,7 @@ class Command(BaseCommand):
         self.montage_mission_exploiter()
         self.mission_exploiter_image_unique()
         self.image_page_services()
+        self.image_services_backbone()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -422,6 +423,33 @@ class Command(BaseCommand):
 
         _modifier_page(page, placer)
         self.stdout.write(self.style.SUCCESS("Page « Services » : image fibre et data center en tête."))
+
+    def image_services_backbone(self):
+        """Page « Services » : l'image du Backbone (câble et carte) en principale et le technicien en vignette dans
+        l'angle bas (choix du 15/12/2026). Remplace seulement l'image fibre + baies posée automatiquement."""
+        from wagtail.images import get_image_model
+
+        from apps.services.models import ServiceIndexPage
+
+        page = ServiceIndexPage.objects.first()
+        if not page:
+            return
+        principale = _importer_photo("Le Backbone national de la SOGEB", RESSOURCES / "photos/services-backbone.jpg")
+        if not principale:
+            return  # déjà fait
+        vignette = _importer_photo("Technicien SOGEB en salle des baies", RESSOURCES / "photos/services-technicien.jpg")
+        ancienne = get_image_model().objects.filter(title="Fibre optique et data center de la SOGEB").first()
+
+        def placer(version):
+            if version.image_id not in (None, getattr(ancienne, "pk", None)):
+                return False
+            version.image = principale
+            if version.vignette_id is None:
+                version.vignette = vignette
+            return True
+
+        if _modifier_page(page, placer):
+            self.stdout.write(self.style.SUCCESS("Page « Services » : image du Backbone et vignette du technicien."))
 
 
 def _importer_photo(titre, chemin):

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-{% include "includes/en_tete_page.html" with introduction=page.introduction image=page.image %}
+{% include "includes/en_tete_page.html" with introduction=page.introduction image=page.image vignette=page.vignette %}
 {% for groupe in groupes %}{% if groupe.services %}
 <section class="section{% if forloop.counter == 2 %} section--teinte{% endif %}">
   <div class="conteneur">

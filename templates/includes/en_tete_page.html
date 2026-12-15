@@ -13,7 +13,11 @@
       {% if introduction %}<p class="bandeau__intro">{{ introduction }}</p>{% endif %}
       {% if page.slug == "la-sogeb" %}{% include "includes/tutelle.html" %}{% endif %}
     </div>
-    {% if image %}<figure class="bandeau__visuel">{% picture image format-{webp,jpeg} fill-800x560 alt="" fetchpriority="high" %}</figure>
+    {% if image and vignette %}<div class="bandeau__composition">
+      <figure class="bandeau__visuel bandeau__visuel--large">{% picture image format-{webp,jpeg} fill-1000x562 alt="" fetchpriority="high" %}</figure>
+      <figure class="bandeau__vignette" aria-hidden="true">{% picture vignette format-{webp,jpeg} fill-480x320 alt="" %}</figure>
+    </div>
+    {% elif image %}<figure class="bandeau__visuel">{% picture image format-{webp,jpeg} fill-800x560 alt="" fetchpriority="high" %}</figure>
     {% elif illustration %}<figure class="bandeau__visuel">{% include "includes/illustration.html" with nom=illustration prioritaire=1 %}</figure>{% endif %}
   </div>
 </section>

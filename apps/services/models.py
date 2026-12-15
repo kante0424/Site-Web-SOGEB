@@ -13,7 +13,10 @@ class ServiceIndexPage(Page):
     image = models.ForeignKey("wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
                               help_text="Image en tête de page, à droite du titre.")
 
-    content_panels = Page.content_panels + [FieldPanel("introduction"), FieldPanel("image")]
+    vignette = models.ForeignKey(
+        "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name="Vignette", help_text="Petite photo posée dans l'angle bas de l'image d'en-tête. Vide : aucune.")
+    content_panels = Page.content_panels + [FieldPanel("introduction"), FieldPanel("image"), FieldPanel("vignette")]
     subpage_types = ["services.ServicePage"]
     max_count = 1
 
