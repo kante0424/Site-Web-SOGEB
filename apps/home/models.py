@@ -63,9 +63,6 @@ class HomePage(Page):
     services_intro = models.CharField(
         "Phrase d'introduction", max_length=200, blank=True,
         default="Des solutions pour les opérateurs, les FAI, les entreprises et les institutions.")
-    services_image = models.ForeignKey(
-        "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
-        verbose_name="Image", help_text="Affichée à droite du titre « Nos services ». Vide : pas d'image.")
     appel_titre = models.CharField("Titre", max_length=100, default="Un projet de connectivité ou d'hébergement ?")
     appel_texte = models.CharField(
         "Texte", max_length=240, blank=True,
@@ -105,7 +102,7 @@ class HomePage(Page):
         MultiFieldPanel([FieldPanel("piliers_titre"), FieldPanel("backbone_titre"), FieldPanel("backbone_texte"),
                          FieldPanel("backbone_page"), FieldPanel("datacenter_titre"), FieldPanel("datacenter_texte"),
                          FieldPanel("datacenter_page")], heading="Les deux piliers"),
-        MultiFieldPanel([FieldPanel("services_titre"), FieldPanel("services_intro"), FieldPanel("services_image")], heading="Nos services",
+        MultiFieldPanel([FieldPanel("services_titre"), FieldPanel("services_intro")], heading="Nos services",
                         help_text="Les six fiches affichées sont les premières pages de la rubrique Services."),
         MultiFieldPanel([FieldPanel("appel_titre"), FieldPanel("appel_texte"), FieldPanel("appel_bouton")],
                         heading="Bandeau d'appel en bas de page"),

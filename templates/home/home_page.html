@@ -151,14 +151,12 @@
 {% if services %}
 <section class="section section--teinte">
   <div class="conteneur">
-    <header class="section__entete section__entete--ligne{% if page.services_image %} section__entete--visuel{% endif %}">
+    <header class="section__entete section__entete--ligne">
       <div>
         <h2 class="section__titre">{{ page.services_titre }}</h2>
         {% if page.services_intro %}<p class="section__intro">{{ page.services_intro }}</p>{% endif %}
-        {% if page.services_image and page_services %}<a class="lien-fleche" href="{% pageurl page_services %}">Tous les services {% icone "fleche" 16 %}</a>{% endif %}
       </div>
-      {% if page.services_image %}<figure class="entete-visuel">{% picture page.services_image format-{webp,jpeg} max-1000x560 alt="" loading="lazy" %}</figure>
-      {% elif page_services %}<a class="lien-fleche" href="{% pageurl page_services %}">Tous les services {% icone "fleche" 16 %}</a>{% endif %}
+      {% if page_services %}<a class="lien-fleche" href="{% pageurl page_services %}">Tous les services {% icone "fleche" 16 %}</a>{% endif %}
     </header>
     <div class="grille grille--3">{% for service in services %}{% include "includes/carte_service.html" %}{% endfor %}</div>
   </div>

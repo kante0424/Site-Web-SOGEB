@@ -167,7 +167,6 @@ class Command(BaseCommand):
         self.montage_mission_exploiter()
         self.mission_exploiter_image_unique()
         self.image_page_services()
-        self.image_accueil_services()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -423,26 +422,6 @@ class Command(BaseCommand):
 
         _modifier_page(page, placer)
         self.stdout.write(self.style.SUCCESS("Page « Services » : image fibre et data center en tête."))
-
-    def image_accueil_services(self):
-        """Accueil : la même image (fibre + baies) à droite du titre « Nos services » (15/12/2026)."""
-        from wagtail.images import get_image_model
-
-        from apps.home.models import HomePage
-
-        accueil = HomePage.objects.first()
-        image = get_image_model().objects.filter(title="Fibre optique et data center de la SOGEB").first()
-        if not (accueil and image):
-            return
-
-        def placer(version):
-            if version.services_image_id is not None:
-                return False
-            version.services_image = image
-            return True
-
-        if _modifier_page(accueil, placer):
-            self.stdout.write(self.style.SUCCESS("Accueil : image fibre et data center dans « Nos services »."))
 
 
 def _importer_photo(titre, chemin):
