@@ -1,6 +1,7 @@
 #!/bin/sh
 # Mise à jour du site en recette ou en production (à lancer depuis le dossier du projet sur le serveur).
 set -eu
+cd "$(dirname "$0")/.."
 echo "1/5 Récupération du code validé"
 git pull --ff-only
 echo "2/5 Sauvegarde avant mise à jour"

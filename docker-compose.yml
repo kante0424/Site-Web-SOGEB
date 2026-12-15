@@ -66,7 +66,9 @@ services:
       - "443:443"
     volumes:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/acces_gestion.conf:/etc/nginx/acces_gestion.conf:ro
       - ./docker/certs:/etc/nginx/certs:ro
+      - certbot_www:/var/www/certbot:ro
       - static:/srv/static:ro
       - media:/srv/media:ro
       - nginx_cache:/var/cache/nginx
@@ -75,11 +77,21 @@ services:
         condition: service_healthy
     networks: [public]
 
+  # Let's Encrypt : lancé à la demande par scripts/certificat.sh (obtention puis renouvellement planifié)
+  certbot:
+    image: certbot/certbot:latest
+    profiles: [certificat]
+    volumes:
+      - ./docker/letsencrypt:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    networks: [public]
+
 volumes:
   db_data:
   media:
   static:
   nginx_cache:
+  certbot_www:
 
 networks:
   # Base de données et Redis : réseau sans accès à Internet, joignable uniquement par l'application

@@ -111,27 +111,11 @@ connexion. Téléphone perdu : la DSSI supprime l'appareil de la personne (**Par
 
 ## Mise en production (serveur Linux au data center, avec la DSSI)
 
-Prérequis : Docker et Docker Compose, ports 80 et 443 ouverts, nom de domaine pointant vers le serveur.
+Toute la procédure (installation, reprise du contenu, HTTPS Let's Encrypt, formulaire de contact, sauvegardes vers le
+serveur de secours, restauration, mises à jour) est dans [docs/EXPLOITATION.md](docs/EXPLOITATION.md).
+Les adresses des serveurs et les identifiants ne figurent jamais dans ce dépôt public.
 
-```bash
-git clone <dépôt> /opt/sogeb-site && cd /opt/sogeb-site
-cp .env.example .env            # puis remplir toutes les valeurs
-# Copier le certificat dans docker/certs/fullchain.pem et docker/certs/privkey.pem
-docker compose up -d --build
-docker compose run --rm app python manage.py migrate
-docker compose run --rm app python manage.py initialiser_sogeb   # première installation uniquement
-docker compose run --rm app python manage.py createsuperuser
-```
-
-Dans l'administration, **Paramètres → Sites** : remplacer `localhost` par le nom de domaine officiel.
-
-Mises à jour ensuite : `./scripts/deployer.sh` (récupère le code, sauvegarde, reconstruit, migre, redémarre).
-
-Sauvegarde nocturne, à ajouter dans la crontab du serveur :
-
-```
-30 2 * * * cd /opt/sogeb-site && ./scripts/sauvegarde.sh >> backups/sauvegarde.log 2>&1
-```
+Mises à jour : `./scripts/deployer.sh` (récupère le code, sauvegarde, reconstruit, migre, redémarre).
 
 ## Sécurité et montée en charge
 
