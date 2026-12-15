@@ -166,6 +166,7 @@ class Command(BaseCommand):
         self.illustrer_page_missions()
         self.montage_mission_exploiter()
         self.mission_exploiter_image_unique()
+        self.mission_exploiter_pose_fibre()
         self.image_page_services()
         self.image_services_backbone()
 
@@ -403,6 +404,36 @@ class Command(BaseCommand):
 
         if _modifier_page(page, remettre):
             self.stdout.write(self.style.SUCCESS("Page « Nos missions » : une seule photo (technicien) pour le Backbone."))
+
+    def mission_exploiter_pose_fibre(self):
+        """« Gérer et exploiter le Backbone national » : la pose de la fibre en bord de route, seule et entière, à la
+        place du technicien (demande du 15/12/2026). Ne touche pas une photo choisie dans l'administration."""
+        from wagtail.images import get_image_model
+
+        page = StandardPage.objects.filter(slug="missions").first()
+        if not page:
+            return
+        pose = _importer_photo("Pose de la fibre du Backbone en bord de route",
+                               RESSOURCES / "photos/missions-exploiter-pose.jpg")
+        if not pose:
+            return  # déjà fait
+        Image = get_image_model()
+        remplacables = {None} | set(Image.objects.filter(title__in=[
+            IMAGES_MISSIONS[0][2], "Exploitation et déploiement du Backbone par les équipes SOGEB"]).values_list("pk", flat=True))
+
+        def placer(version):
+            blocs = version.corps.get_prep_value()
+            change = False
+            for b in blocs:
+                if (b["type"] == "texte_image" and b["value"].get("titre") == IMAGES_MISSIONS[0][0]
+                        and b["value"].get("image") in remplacables):
+                    b["value"]["image"] = pose.pk
+                    change = True
+            version.corps = blocs
+            return change
+
+        if _modifier_page(page, placer):
+            self.stdout.write(self.style.SUCCESS("Page « Nos missions » : pose de la fibre pour le Backbone."))
 
     def image_page_services(self):
         """Page « Services » : la fibre et l'allée des baies côte à côte en tête de page (choix du 15/12/2026)."""
