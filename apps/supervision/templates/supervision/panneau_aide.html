@@ -1,0 +1,28 @@
+{% load wagtailadmin_tags %}
+{% panel id="sogeb-aide" heading="Aide rapide" classname="w-panel--dashboard" %}
+<div class="sogeb-aide">
+  <details><summary>Publier une actualité</summary>
+    <ol><li>Cliquer sur la tuile « Publier une actualité ».</li><li>Remplir le titre, la date, le chapô et le texte ; ajouter une image.</li>
+    <li>En bas : « Publier » (ou « Soumettre à validation » si votre rôle ne permet pas de publier).</li></ol></details>
+  <details><summary>Ajouter des photos à une page</summary>
+    <ol><li>« Ajouter des photos » : glisser les fichiers (JPG, PNG ou WebP, 10 Mo au plus).</li><li>Ouvrir la page, ajouter un bloc « Image » ou « Galerie » et choisir les photos.</li>
+    <li>Toujours remplir le texte alternatif (description de la photo).</li></ol></details>
+  <details><summary>Annuler une modification</summary>
+    <ol><li>Ouvrir la page, menu « ⋯ » en haut › « Historique ».</li><li>Choisir une ancienne version › « Revenir à cette version », puis publier.</li></ol></details>
+  {% if gere_comptes %}
+  <details><summary>Créer un accès pour une personne</summary>
+    <ol><li>Menu « Paramètres › Utilisateurs » › « Ajouter un utilisateur ».</li>
+    <li>Saisir son nom, son adresse professionnelle et un mot de passe provisoire (12 caractères minimum).</li>
+    <li>Onglet « Rôles » : cocher un seul groupe :
+      <ul><li><strong>Communication – Publication</strong> : rédige et publie.</li>
+      <li><strong>Communication – Rédaction</strong> : rédige, puis soumet à validation.</li>
+      <li><strong>DSSI – Administration technique</strong> : comptes, réglages, état du site et tous les contenus.</li></ul></li>
+    <li>À sa première connexion, la personne change son mot de passe et active la double authentification avec son téléphone.</li></ol></details>
+  <details><summary>Une personne a perdu son téléphone</summary>
+    <ol><li>« Paramètres › Utilisateurs » : dans la liste, menu « ⋯ » de la personne › double authentification (2FA).</li><li>Supprimer son appareil.</li>
+    <li>À sa prochaine connexion, elle en enregistrera un nouveau.</li></ol></details>
+  <details><summary>Débloquer un compte (trop d'erreurs de mot de passe)</summary>
+    <ol><li>Le compte se débloque seul au bout d'une heure.</li><li>Pour le débloquer tout de suite : menu « État du site » › « Comptes bloqués » › « Débloquer ».</li></ol></details>
+  {% endif %}
+</div>
+{% endpanel %}

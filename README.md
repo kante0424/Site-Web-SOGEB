@@ -33,7 +33,8 @@ python manage.py test apps
 ```
 
 Les tests vérifient que les pages s'affichent, que les brouillons restent invisibles, qu'il n'y a qu'un titre H1 par
-page, que le formulaire de contact fonctionne et bloque les robots, et qu'un contributeur ne peut pas publier.
+page, que le formulaire de contact fonctionne et bloque les robots, les droits de chaque rôle, la double
+authentification, le journal des incidents et les contrôles de l'état du site.
 
 ## Organisation du code
 
@@ -47,6 +48,7 @@ page, que le formulaire de contact fonctionne et bloque les robots, et qu'un con
 | `apps/actualites/` | Liste des actualités et articles (catégories : Actualité, Communiqué, Vie de l'entreprise) |
 | `apps/medias/` | Documents et médias |
 | `apps/contact/` | Page contact et formulaire (avec champ anti-robot) |
+| `apps/supervision/` | Tableau de bord de l'administration, page « État du site », journal des incidents, adresse `/sante/` |
 | `templates/` | Gabarits HTML : `base.html`, morceaux réutilisés (`includes/`), affichage des blocs (`blocks/`) |
 | `static/` | Feuille de style aux couleurs de la charte, polices Montserrat et Barlow Condensed, logo, scripts du menu mobile et des animations |
 | `docker/` | Configuration Nginx (HTTPS, en-têtes de sécurité) et emplacement des certificats |
@@ -58,18 +60,54 @@ page, que le formulaire de contact fonctionne et bloque les robots, et qu'un con
 2. `python manage.py makemigrations` puis `python manage.py migrate`.
 3. Afficher le champ dans le gabarit correspondant (`templates/<application>/<type>.html`).
 
-## Rôles
+## Rôles et accès
 
-La commande `initialiser_sogeb` crée deux groupes et un circuit de validation :
+Les rôles sont créés par `initialiser_sogeb` et remis à jour à chaque `completer_sogeb` (donc à chaque lancement de
+`LANCER_LE_SITE.bat` et à chaque `scripts/deployer.sh`). Code : `apps/core/roles.py`.
 
-| Groupe | Droits |
-|---|---|
-| **Éditeurs** | Créer, modifier, valider, publier ; gérer images, documents, paramètres du site, chiffres clés, valeurs, redirections |
-| **Contributeurs** | Créer et modifier des brouillons, ajouter des images ; soumettre à validation sans publier |
-| Administrateur (superutilisateur) | Tout. Réservé à la maintenance technique (contributeur technique, DSSI) |
+| Groupe | Pour qui | Droits |
+|---|---|---|
+| **Communication – Publication** | Direction marketing et communication | Rédiger, publier, images, documents, coordonnées, chiffres clés, valeurs, redirections |
+| **Communication – Rédaction** | Contributeurs occasionnels | Rédiger et ajouter des images ; soumettre à validation sans publier |
+| **DSSI – Administration technique** | DSSI | Tout le contenu, plus : comptes et rôles, sites, circuits de validation, **État du site** |
+| Superutilisateur | 1 ou 2 personnes | Tout. Réservé à la maintenance |
 
-Circuit « Validation communication » : toute page soumise par un contributeur doit être approuvée par un éditeur.
-Créer les comptes dans **Paramètres → Utilisateurs**, puis les ajouter au bon groupe.
+Circuit « Validation communication » : ce que soumet un rédacteur est relu par la communication ou la DSSI.
+
+Créer un accès : **Paramètres › Utilisateurs › Ajouter un utilisateur**, onglet **Rôles**, cocher un seul groupe.
+L'aide pas à pas est aussi sur la page d'accueil de l'administration (panneau « Aide rapide »).
+
+### Double authentification
+
+Obligatoire pour tous les comptes de l'administration : à la première connexion, chaque personne scanne un code QR
+avec une application (Google Authenticator, Microsoft Authenticator…), puis saisit un code à 6 chiffres à chaque
+connexion. Téléphone perdu : la DSSI supprime l'appareil de la personne (**Paramètres › Utilisateurs**, menu « ⋯ »
+› 2FA). Pour un essai local seulement, on peut la couper avec la variable `SOGEB_2FA=0`.
+
+## Tableau de bord et état du site
+
+- **Accueil de l'administration** : grandes tuiles pour les actions courantes (publier une actualité, ajouter des
+  photos, modifier l'accueil, lire les messages, coordonnées, comptes), résumé de l'état du site pour la DSSI,
+  aide rapide.
+- **Menu « État du site »** (DSSI et superutilisateurs) : sécurité (débogage, clé secrète, HTTPS, contrôle Django,
+  double authentification, comptes inutilisés, tentatives de connexion), mises à jour (fin de support de Django et
+  Wagtail, **vulnérabilités connues** des bibliothèques installées, d'après pypi.org), base de données (connexion,
+  temps de réponse, taille, migrations), cache, espace disque, fraîcheur des sauvegardes, formulaire de contact.
+- **Journal des incidents** : erreurs serveur, pages lentes (plus de 2 s), alertes de sécurité et blocages de compte,
+  regroupés et marquables comme résolus. Les visiteurs ne voient qu'une page d'erreur simple.
+- **Comptes bloqués** (5 erreurs de mot de passe) : déblocage en un clic.
+- `python manage.py etat_du_site` affiche le même bilan dans un terminal (code de sortie 1 ou 2 si problème) ;
+  l'adresse publique `/sante/` répond 200 ou 503 pour un outil de surveillance (Uptime Kuma, Zabbix…).
+
+## Tenue de charge
+
+- Nginx garde chaque page publique 30 secondes (micro-cache) : un pic de visites ne sollicite presque pas
+  l'application. Les personnes connectées voient toujours la version à jour. Si l'application tombe, Nginx continue
+  de servir la dernière version connue des pages, sinon une page de maintenance.
+- Gunicorn (plusieurs processus × 4 fils), Redis pour le cache et les sessions, PostgreSQL réglé et isolé sur un
+  réseau interne sans accès extérieur. L'application est redémarrée automatiquement si `/sante/` ne répond plus.
+- Limites par adresse IP larges (beaucoup d'abonnés mobiles partagent une même adresse) ; formulaire de contact et
+  connexion limités plus strictement.
 
 ## Mise en production (serveur Linux au data center, avec la DSSI)
 
@@ -120,6 +158,8 @@ Sauvegarde nocturne, à ajouter dans la crontab du serveur :
 - [ ] Mentions légales et politique de confidentialité complétées puis publiées
 - [ ] Page Documents et médias publiée si des contenus validés existent
 - [ ] Comptes nominatifs créés
-- [ ] Double authentification des éditeurs et administrateurs (à ajouter à l'étape sécurité)
+- [ ] Chaque compte a activé sa double authentification
+- [ ] Menu « État du site » : aucun point « À corriger »
+- [ ] Outil de surveillance de la DSSI branché sur `https://<domaine>/sante/`
 - [ ] Redirections des anciennes adresses WordPress (**Paramètres → Redirections**)
 - [ ] Test de restauration d'une sauvegarde

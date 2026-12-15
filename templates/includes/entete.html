@@ -4,7 +4,7 @@
 <div class="bande-drapeau" aria-hidden="true"></div>
 <div class="barre-haut">
   <div class="conteneur barre-haut__inner">
-    <p class="barre-haut__mention">République de Guinée <span aria-hidden="true">·</span> Site officiel de la SOGEB</p>
+    <p class="barre-haut__mention">{{ c.mention_haut }}</p>
     {% if c.telephone_principal or c.email_contact %}
     <ul class="barre-haut__contacts">
       {% if c.telephone_principal %}<li><a href="tel:{{ c.telephone_principal|cut:' ' }}">{% icone "telephone" 14 %}{{ c.telephone_principal }}</a></li>{% endif %}
@@ -20,7 +20,7 @@
         <source srcset="{% static 'img/logo-sogeb.webp' %}" type="image/webp">
         <img src="{% static 'img/logo-sogeb.png' %}" alt="" width="52" height="52">
       </picture>
-      <span class="logo__texte logo__texte--complet"><strong>SOGEB</strong><small>Société de Gestion et d'Exploitation du Backbone National</small></span>
+      <span class="logo__texte logo__texte--complet"><strong>SOGEB</strong><small>{{ c.nom_complet }}</small></span>
     </a>
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-principal">
       <span class="menu-bouton__barres" aria-hidden="true"></span><span class="sr-only">Menu</span>

@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django import template
+from django.utils.safestring import mark_safe
 from wagtail.models import Site
 
 from django.core.cache import cache
@@ -144,3 +145,55 @@ def static_frais(chemin):
         if fichier:
             url = f"{url}?v={int(os.path.getmtime(fichier))}"
     return url
+
+
+def _etoile(cx, cy, r, couleur):
+    """Étoile à cinq branches (polygone SVG)."""
+    import math
+    pts = []
+    for i in range(10):
+        rayon = r if i % 2 == 0 else r * 0.382
+        angle = math.radians(-90 + i * 36)
+        pts.append(f"{cx + rayon * math.cos(angle):.2f},{cy + rayon * math.sin(angle):.2f}")
+    return f'<polygon fill="{couleur}" points="{" ".join(pts)}"/>'
+
+
+def _verticales(*couleurs):
+    return "".join(f'<rect x="{i * 10}" width="10" height="20" fill="{c}"/>' for i, c in enumerate(couleurs))
+
+
+def _horizontales(*couleurs):
+    h = 20 / len(couleurs)
+    return "".join(f'<rect y="{i * h:.2f}" width="30" height="{h:.2f}" fill="{c}"/>' for i, c in enumerate(couleurs))
+
+
+def _liberia():
+    bandes = "".join(f'<rect y="{i * 20 / 11:.2f}" width="30" height="{20 / 11:.2f}" fill="{"#bf0a30" if i % 2 == 0 else "#fff"}"/>'
+                     for i in range(11))
+    return bandes + '<rect width="9.1" height="9.1" fill="#002868"/>' + _etoile(4.55, 4.7, 3.2, "#fff")
+
+
+DRAPEAUX = {
+    "guinee": _verticales("#ce1126", "#fcd116", "#009460"),
+    "senegal": _verticales("#00853f", "#fdef42", "#e31b23") + _etoile(15, 10, 3.6, "#00853f"),
+    "mali": _verticales("#14b53a", "#fcd116", "#ce1126"),
+    "cote d'ivoire": _verticales("#f77f00", "#fff", "#009e60"),
+    "guinee-bissau": ('<rect width="30" height="10" fill="#fcd116"/><rect y="10" width="30" height="10" fill="#009e49"/>'
+                      '<rect width="10" height="20" fill="#ce1126"/>' + _etoile(5, 10, 3.4, "#000")),
+    "sierra leone": _horizontales("#1eb53a", "#fff", "#0072c6"),
+    "liberia": _liberia(),
+}
+
+
+@register.simple_tag
+def drapeau(pays, largeur=48):
+    """Drapeau simplifié d'un pays voisin (SVG en ligne, sans image externe). Chaîne vide si inconnu."""
+    import unicodedata
+    cle = "".join(c for c in unicodedata.normalize("NFD", str(pays).lower()) if unicodedata.category(c) != "Mn")
+    cle = cle.replace("’", "'").strip()
+    trace = DRAPEAUX.get(cle)
+    if not trace:
+        return ""
+    hauteur = round(largeur * 2 / 3)
+    return mark_safe(f'<svg class="drapeau" viewBox="0 0 30 20" width="{largeur}" height="{hauteur}" aria-hidden="true" '
+                     f'focusable="false">{trace}</svg>')

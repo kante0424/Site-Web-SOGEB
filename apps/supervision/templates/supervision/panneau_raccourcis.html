@@ -1,0 +1,12 @@
+{% load wagtailadmin_tags %}
+<section class="sogeb-accueil" aria-labelledby="sogeb-raccourcis-titre">
+  <h2 id="sogeb-raccourcis-titre" class="sogeb-accueil__titre">Bonjour {{ prenom }}, que souhaitez-vous faire ?</h2>
+  <ul class="sogeb-tuiles">
+    {% for titre, texte, url, icone in tuiles %}
+    <li><a class="sogeb-tuile" href="{{ url }}">
+      <span class="sogeb-tuile__icone">{% icon name=icone %}</span>
+      <span><strong>{{ titre }}</strong><small>{{ texte }}</small></span>
+    </a></li>
+    {% endfor %}
+  </ul>
+</section>

@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "apps.actualites",
     "apps.medias",
     "apps.contact",
+    "apps.supervision",
     # Wagtail
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -31,8 +32,11 @@ INSTALLED_APPS = [
     "wagtail",
     "modelcluster",
     "taggit",
-    # Sécurité : blocage après échecs de connexion
+    # Sécurité : blocage après échecs de connexion, double authentification de l'administration
     "axes",
+    "wagtail_2fa",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
     # Django
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -43,11 +47,14 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Repère les pages lentes et les note dans le tableau de bord « État du site »
+    "apps.supervision.middleware.MesureDureeMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.supervision.middleware.DoubleAuthentificationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
@@ -138,6 +145,7 @@ WAGTAIL_SITE_NAME = "SOGEB"
 WAGTAILADMIN_BASE_URL = os.environ.get("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 WAGTAIL_I18N_ENABLED = False  # version anglaise prévue en phase 2
 WAGTAIL_ENABLE_UPDATE_CHECK = False  # l'administration ne contacte pas de serveur extérieur
+WAGTAIL_GRAVATAR_PROVIDER_URL = None  # pas d'avatar Gravatar : aucune adresse électronique envoyée à l'extérieur
 WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]  # pas de SVG ni de GIF
 WAGTAILIMAGES_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
@@ -153,6 +161,20 @@ AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 1
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+
+# Double authentification : obligatoire pour tous les comptes de l'administration (désactivable sur un poste de
+# développement uniquement, avec SOGEB_2FA=0). Chaque personne enregistre son téléphone à la première connexion.
+WAGTAIL_2FA_REQUIRED = os.environ.get("SOGEB_2FA", "1") != "0"
+WAGTAIL_2FA_OTP_TOTP_NAME = "SOGEB – Administration"
+
+# Tableau de bord « État du site »
+# Une page est signalée comme lente au-delà de ce délai (en secondes)
+SUPERVISION_SEUIL_LENT = float(os.environ.get("SUPERVISION_SEUIL_LENT", "2"))
+# Dossier où scripts/sauvegarde.sh dépose les sauvegardes (pour vérifier leur fraîcheur)
+SUPERVISION_DOSSIER_SAUVEGARDES = Path(os.environ.get("SUPERVISION_DOSSIER_SAUVEGARDES", BASE_DIR / "backups"))
+# Recherche des vulnérabilités connues des bibliothèques (données OSV publiées par pypi.org), deux fois par jour.
+# Seuls les noms et numéros de version des bibliothèques sont envoyés. Mettre 0 si le serveur n'a pas accès à Internet.
+SUPERVISION_VERIFIER_EN_LIGNE = os.environ.get("SUPERVISION_VERIFIER_EN_LIGNE", "1") != "0"
 
 # Formulaire de contact : au plus 5 messages par adresse IP toutes les 10 minutes (anti-abus)
 CONTACT_LIMITE_ENVOIS = 5
@@ -177,11 +199,17 @@ WAGTAILADMIN_NOTIFICATION_FROM_EMAIL = DEFAULT_FROM_EMAIL
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+        # Journal des incidents, consultable dans l'administration (État du site)
+        "journal": {"class": "apps.supervision.journal.JournalIncidents", "level": "WARNING"},
+    },
     "root": {"handlers": ["console"], "level": "WARNING"},
-    # Tentatives suspectes (hôte non autorisé, jeton CSRF invalide…) et blocages de connexion toujours journalisés
+    # Erreurs serveur, tentatives suspectes (hôte non autorisé, jeton CSRF invalide…) et blocages de connexion :
+    # toujours journalisés, et repris dans le tableau de bord « État du site »
     "loggers": {
-        "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
-        "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "django.request": {"handlers": ["console", "journal"], "level": "WARNING", "propagate": False},
+        "django.security": {"handlers": ["console", "journal"], "level": "WARNING", "propagate": False},
+        "axes": {"handlers": ["console", "journal"], "level": "WARNING", "propagate": False},
     },
 }
