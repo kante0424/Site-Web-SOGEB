@@ -37,6 +37,12 @@ TITRE_PHOTO_SIEGE = PHOTOS["la-sogeb"][1]
 # Accueil, « Qui sommes-nous » : grande photo et vignette
 VISUEL_SALLE = "Salle des baies du data center Tier III"
 VISUEL_FIBRE = "La fibre du Backbone national"
+# Page « Nos missions » : une image par mission (choix de la Direction, 15/12/2026)
+IMAGES_MISSIONS = [
+    ("Gérer et exploiter le Backbone national", "photos/missions-exploiter.jpg", "Technicien SOGEB au brassage de la fibre"),
+    ("Héberger et protéger les données", "photos/missions-heberger.jpg", "Salle des batteries du data center"),
+    ("Accompagner la transformation numérique", "photos/missions-transformation.jpg", "La fibre optique au service de la Guinée"),
+]
 # Page Backbone : une image à droite de trois sections (captures recadrées, sans bandeaux ni logos incrustés)
 IMAGES_BACKBONE = [
     ("Une architecture redondante", "photos/architecture-services.jpg", "Architecture des services de la SOGEB"),
@@ -157,6 +163,7 @@ class Command(BaseCommand):
         self.mettre_photos_officielles()
         self.illustrer_page_backbone()
         self.visuels_accueil()
+        self.illustrer_page_missions()
 
         for element in corriger_contenus():
             self.stdout.write(self.style.SUCCESS(f"Mis à jour avec les valeurs officielles : {element}"))
@@ -320,6 +327,28 @@ class Command(BaseCommand):
 
             _modifier_page(accueil, placer)
         self.stdout.write(self.style.SUCCESS("Accueil : salle des baies (Tier III) et fibre du Backbone dans « Qui sommes-nous »."))
+    def illustrer_page_missions(self):
+        """Page « Nos missions » : une photo à la place de l'illustration de chaque bloc. Une seule fois ; une image
+        déjà choisie dans l'administration n'est pas remplacée."""
+        page = StandardPage.objects.filter(slug="missions").first()
+        if not page:
+            return
+        images = {titre: _importer_photo(alt, RESSOURCES / fichier) for titre, fichier, alt in IMAGES_MISSIONS}
+        if not any(images.values()):
+            return  # déjà fait
+
+        def illustrer(version):
+            blocs = version.corps.get_prep_value()
+            for b in blocs:
+                image = images.get(b["value"].get("titre")) if b["type"] == "texte_image" else None
+                if image and not b["value"].get("image"):
+                    b["value"]["image"] = image.pk
+            version.corps = blocs
+            return True
+
+        _modifier_page(page, illustrer)
+        self.stdout.write(self.style.SUCCESS("Page « Nos missions » : trois photos ajoutées."))
+
 
 def _importer_photo(titre, chemin):
     """Importe une photo dans la médiathèque Wagtail, une seule fois. Renvoie None si elle y est déjà (par son
