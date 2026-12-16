@@ -633,7 +633,9 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .interco__intro { margin: 0; color: var(--encre-2); }
 .interco__grille { display: grid; gap: 1.6rem; }
 .interco__carte { animation: none; }
-.interco__pays { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+/* Fiches en lignes de trois ; une dernière ligne incomplète est centrée */
+.interco__pays { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
+.interco__pays > .pays { flex: 0 1 calc((100% - 1.6rem) / 3); }
 .pays { position: relative; display: flex; align-items: center; gap: .8rem; padding: .9rem; background: #fff; border: 1px solid var(--ligne); border-radius: 12px; box-shadow: 0 8px 20px -16px rgba(3, 52, 27, .5); transition: transform .25s, box-shadow .25s, border-color .25s; }
 .pays:hover { transform: translateY(-3px); border-color: var(--or-500); box-shadow: var(--ombre); }
 .pays__drapeau .drapeau { display: block; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 4px 10px -4px rgba(0, 0, 0, .35); }
@@ -658,11 +660,11 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .visionneuse__suiv { right: 1rem; top: 50%; transform: translateY(-50%); }
 
 @media (max-width: 960px) {
-  .interco__pays { grid-template-columns: 1fr 1fr; }
+  .interco__pays > .pays { flex-basis: calc((100% - .8rem) / 2); }
   .interco { padding: 1.6rem; }
 }
 @media (max-width: 620px) {
-  .interco__pays { grid-template-columns: 1fr; }
+  .interco__pays > .pays { flex-basis: 100%; }
   .interco { padding: 1.2rem; margin-left: -.4rem; margin-right: -.4rem; }
   .visionneuse { padding: 3.5rem .6rem; }
   .institution { padding: .9rem 1rem; }
