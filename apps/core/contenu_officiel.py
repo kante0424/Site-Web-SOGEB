@@ -1,7 +1,8 @@
 """Chiffres et coordonnées officiels de la SOGEB, et correction des anciennes valeurs déjà enregistrées.
 
 Valeurs transmises par la Direction marketing et communication (novembre 2026) :
-4 365 km de fibre optique, 10 régions, 44 préfectures, téléphone 629 00 18 74, courriel info@sogeb.net.gn.
+4 365 km de fibre optique, 10 régions, 44 préfectures, téléphone 629 00 18 74.
+Courriel : infosogeb@sogeb.net.gn (décembre 2026 ; info@sogeb.net.gn n'existe pas sur la messagerie et est remplacé).
 
 `corriger_contenus()` remplace les anciennes valeurs (4 500 km, 8 gouvernorats, 33 préfectures) partout où elles
 figurent encore : chiffres clés, paramètres du site et pages. Elle ne touche à rien d'autre et peut être relancée
@@ -10,7 +11,8 @@ sans effet si tout est déjà à jour. Elle est appelée par la commande « comp
 import re
 
 TELEPHONE = "+224 629 00 18 74"
-COURRIEL = "info@sogeb.net.gn"
+COURRIEL = "infosogeb@sogeb.net.gn"
+ANCIEN_COURRIEL = "info@sogeb.net.gn"
 
 _ESPACE = r"[\s  ]"
 
@@ -20,6 +22,7 @@ _TEXTES = [
     (re.compile(rf"\b4{_ESPACE}?500({_ESPACE}+km)"), lambda m: "4 365" + m.group(1)),
     (re.compile(rf"\b8({_ESPACE}+)gouvernorats"), lambda m: f"10{m.group(1)}régions"),
     (re.compile(rf"\b33({_ESPACE}+)préfectures"), lambda m: f"44{m.group(1)}préfectures"),
+    (re.compile(r"(?<![\w.@-])info@sogeb\.net\.gn"), lambda m: COURRIEL),
 ]
 
 def corriger_texte(texte):
@@ -102,7 +105,7 @@ def corriger_contenus():
         if not reglages.telephone_principal.strip():
             reglages.telephone_principal = TELEPHONE
             modifie = True
-        if not reglages.email_contact.strip():
+        if reglages.email_contact.strip() in ("", ANCIEN_COURRIEL):
             reglages.email_contact = COURRIEL
             modifie = True
         if modifie:
@@ -115,14 +118,14 @@ def corriger_contenus():
         version = page.get_latest_revision_as_object() if page.has_unpublished_changes else page
         if not _corriger_page(version):
             continue
-        if isinstance(version, ContactPage) and not version.to_address:
+        if isinstance(version, ContactPage) and version.to_address in ("", ANCIEN_COURRIEL):
             version.to_address = COURRIEL
         revision = version.save_revision(log_action=True)
         if a_publier:
             revision.publish()
         corriges.append(f"Page : {page.title}")
 
-    contact = ContactPage.objects.filter(to_address="").first()
+    contact = ContactPage.objects.filter(to_address__in=["", ANCIEN_COURRIEL]).first()
     if contact:
         a_publier = contact.live and not contact.has_unpublished_changes
         contact.to_address = COURRIEL
