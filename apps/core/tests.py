@@ -276,6 +276,14 @@ class InterconnexionsTests(TestCase):
         self.assertEqual(corriger_texte("pays voisins : Guinée-Bissau, Sénégal et six pays voisins"),
                          "pays voisins : Sénégal et cinq pays voisins")
         texte = corriger_texte("Un réseau qui relie les régions, interconnecté aux pays voisins.")
-        self.assertIn("colocation et de partage d'infrastructures.", texte)
+        self.assertIn("colocalisation et de partage d'infrastructures.", texte)
         self.assertEqual(corriger_texte(texte), texte)
         self.assertEqual(corriger_texte("Réseau interconnecté aux pays voisins"), "Réseau interconnecté aux pays voisins")
+
+    def test_introduction_backbone(self):
+        from apps.core.contenu_officiel import corriger_texte
+        avant = ("Le Backbone national est le réseau de transport à fibre optique qui relie les grandes villes "
+                 "de Guinée entre elles et aux pays voisins.")
+        self.assertEqual(corriger_texte(avant),
+                         "Le Backbone national est le réseau de transport à fibre optique, de colocalisation et de "
+                         "partage d'infrastructures qui relie les grandes villes de Guinée et les pays voisins.")

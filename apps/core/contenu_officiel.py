@@ -28,7 +28,13 @@ _TEXTES = [
     (re.compile(r"\bsix pays voisins"), lambda m: "cinq pays voisins"),
     # Rubrique « Transport » de l'accueil : mention de la colocation et du partage d'infrastructures
     (re.compile(r"(interconnecté aux pays voisins)\.(?=\s*$)"),
-     lambda m: m.group(1) + ", avec des services de colocation et de partage d'infrastructures."),
+     lambda m: m.group(1) + ", avec des services de colocalisation et de partage d'infrastructures."),
+    (re.compile(r"services de colocation et de partage d'infrastructures"),
+     lambda m: "services de colocalisation et de partage d'infrastructures"),
+    (re.compile(r"^(Le Backbone national est le réseau de transport à fibre optique) qui relie les grandes villes "
+                r"de Guinée entre elles et aux pays voisins\.$"),
+     lambda m: m.group(1) + ", de colocalisation et de partage d'infrastructures qui relie les grandes villes "
+                            "de Guinée et les pays voisins."),
 ]
 
 def corriger_texte(texte):

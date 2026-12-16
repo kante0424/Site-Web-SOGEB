@@ -156,7 +156,7 @@ class Command(BaseCommand):
             sous_titre="4 365 km de fibre optique et un data center Tier III pour transporter et héberger "
                        "les données des opérateurs, des entreprises et des institutions.",
             backbone_texte="Un réseau de fibre optique qui relie les 10 régions, les 44 préfectures et plus de "
-                           "45 localités, interconnecté aux pays voisins, avec des services de colocation et de partage "
+                           "45 localités, interconnecté aux pays voisins, avec des services de colocalisation et de partage "
                            "d'infrastructures.",
             datacenter_texte="Un data center Tier III de plus de 1 000 To, avec une gamme complète de services cloud "
                              "sécurisés et évolutifs.",
@@ -194,8 +194,8 @@ class Command(BaseCommand):
             seo_title="Backbone national à fibre optique de Guinée – SOGEB",
             search_description="Le Backbone national exploité par la SOGEB : 4 365 km de fibre optique, 62 points "
                                "d'interconnexion et des liaisons vers cinq pays voisins.",
-            introduction="Le Backbone national est le réseau de transport à fibre optique qui relie les grandes villes "
-                         "de Guinée entre elles et aux pays voisins.",
+            introduction="Le Backbone national est le réseau de transport à fibre optique, de colocalisation et de "
+                         "partage d'infrastructures qui relie les grandes villes de Guinée et les pays voisins.",
             corps=corps(
                 ("chiffres", {"titre": "Le réseau en chiffres", "chiffres": [
                     {"valeur": "4 365", "unite": "km", "libelle": "de fibre optique"},
