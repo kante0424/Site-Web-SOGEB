@@ -207,7 +207,9 @@ class SiteTests(TestCase):
         self.assertContains(accueil, 'class="international"')
         self.assertNotContains(self.client.get("/backbone-national/"), 'class="carte-guinee"')
         backbone = self.client.get("/backbone-national/")
-        self.assertContains(backbone, 'class="drapeau"', count=6)
+        self.assertContains(backbone, 'class="drapeau"', count=5)
+        self.assertContains(backbone, "5 pays voisins sont reliés")
+        self.assertNotContains(backbone, "Bissau</title>")
 
     def test_organigramme_sans_direction_generale_adjointe(self):
         from apps.pages.models import OrganigrammePage
@@ -259,3 +261,21 @@ class VerificationMoteursTests(TestCase):
         self.assertEqual(SiteSettings.for_site(site).verification_google, "AbC-123_x")
         reponse = self.client.get("/", HTTP_HOST=site.hostname)
         self.assertContains(reponse, '<meta name="google-site-verification" content="AbC-123_x">')
+
+
+class InterconnexionsTests(TestCase):
+    def test_guinee_bissau_retiree_et_colocation_mentionnee(self):
+        from apps.core.contenu_officiel import corriger_donnees, corriger_texte
+        donnees = [{"type": "chiffres", "value": {"elements": [
+                       {"unite": "", "valeur": "6", "libelle": "pays voisins interconnectés"}]}},
+                   {"type": "liste", "value": {"titre": "Interconnexions internationales",
+                                               "elements": ["Guinée-Bissau", "Sénégal", "Mali"]}}]
+        corrige = corriger_donnees(donnees)
+        self.assertEqual(corrige[0]["value"]["elements"][0]["valeur"], "5")
+        self.assertEqual(corrige[1]["value"]["elements"], ["Sénégal", "Mali"])
+        self.assertEqual(corriger_texte("pays voisins : Guinée-Bissau, Sénégal et six pays voisins"),
+                         "pays voisins : Sénégal et cinq pays voisins")
+        texte = corriger_texte("Un réseau qui relie les régions, interconnecté aux pays voisins.")
+        self.assertIn("colocation et de partage d'infrastructures.", texte)
+        self.assertEqual(corriger_texte(texte), texte)
+        self.assertEqual(corriger_texte("Réseau interconnecté aux pays voisins"), "Réseau interconnecté aux pays voisins")

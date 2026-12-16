@@ -50,7 +50,6 @@ LIENS = [
 # (latitude, longitude, nom affiché ou None). Schéma illustratif : axes et villes, pas le tracé réel.
 INTERNATIONAL = [
     ("Koundara", [(13.77, -13.67, "Tambacounda")]),
-    ("Gaoual", [(11.86, -15.60, "Bissau")]),
     ("Siguiri", [(12.65, -8.00, "Bamako")]),
     ("Mandiana", [(9.51, -7.56, "Odienné")]),
     ("Lola", [(7.41, -7.55, "Man")]),
@@ -192,7 +191,7 @@ def main(chemin):
     svg = f"""{{# Fichier généré par scripts/generer_carte_guinee.py : ne pas modifier à la main. #}}
 <svg class="carte-guinee" viewBox="{vb}" role="img" aria-labelledby="carte-titre carte-desc" focusable="false">
   <title id="carte-titre">Carte du Backbone national de Guinée et de ses extensions internationales</title>
-  <desc id="carte-desc">Représentation simplifiée du réseau de fibre optique reliant Conakry et les principales villes du pays, prolongé en jaune vers le Sénégal, la Guinée-Bissau, le Mali, la Côte d'Ivoire, le Libéria, la Sierra Leone et le câble sous-marin.</desc>
+  <desc id="carte-desc">Représentation simplifiée du réseau de fibre optique reliant Conakry et les principales villes du pays, prolongé en jaune vers le Sénégal, le Mali, la Côte d'Ivoire, le Libéria, la Sierra Leone et le câble sous-marin.</desc>
   <defs><clipPath id="carte-cadre"><rect x="{cx1}" y="{cy1}" width="{round(cx2 - cx1, 1)}" height="{round(cy2 - cy1, 1)}"/></clipPath></defs>
   <g class="carte-guinee__voisins" clip-path="url(#carte-cadre)">
 {chr(10).join(voisins)}

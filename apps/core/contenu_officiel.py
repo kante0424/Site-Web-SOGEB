@@ -23,6 +23,12 @@ _TEXTES = [
     (re.compile(rf"\b8({_ESPACE}+)gouvernorats"), lambda m: f"10{m.group(1)}régions"),
     (re.compile(rf"\b33({_ESPACE}+)préfectures"), lambda m: f"44{m.group(1)}préfectures"),
     (re.compile(r"(?<![\w.@-])info@sogeb\.net\.gn"), lambda m: COURRIEL),
+    # Décembre 2026 : 5 pays voisins interconnectés (la Guinée-Bissau n'est pas reliée)
+    (re.compile(r"Guinée-Bissau,\s*"), lambda m: ""),
+    (re.compile(r"\bsix pays voisins"), lambda m: "cinq pays voisins"),
+    # Rubrique « Transport » de l'accueil : mention de la colocation et du partage d'infrastructures
+    (re.compile(r"(interconnecté aux pays voisins)\.(?=\s*$)"),
+     lambda m: m.group(1) + ", avec des services de colocation et de partage d'infrastructures."),
 ]
 
 def corriger_texte(texte):
@@ -41,6 +47,8 @@ def _corriger_chiffre(bloc):
         bloc["valeur"], bloc["libelle"] = "10", "régions"
     elif valeur == "33" and "préfecture" in libelle:
         bloc["valeur"] = "44"
+    elif valeur == "6" and "pays voisins" in libelle:
+        bloc["valeur"] = "5"
 
 
 def corriger_donnees(obj):
@@ -53,6 +61,8 @@ def corriger_donnees(obj):
         obj = {k: corriger_donnees(v) for k, v in obj.items()}
         if "valeur" in obj and "libelle" in obj:
             _corriger_chiffre(obj)
+        if "interconnexion" in str(obj.get("titre", "")).lower() and isinstance(obj.get("elements"), list):
+            obj["elements"] = [e for e in obj["elements"] if e != "Guinée-Bissau"]
         return obj
     return obj
 

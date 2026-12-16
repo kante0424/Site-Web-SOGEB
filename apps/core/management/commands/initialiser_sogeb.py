@@ -72,7 +72,7 @@ SERVICES = [
      "Un accès à la capacité internationale et au transit IP grâce aux interconnexions transfrontalières du Backbone.",
      "Opérateurs, FAI",
      [section("Le service",
-              "Le Backbone national est interconnecté aux réseaux des pays voisins : Guinée-Bissau, Sénégal, Mali, "
+              "Le Backbone national est interconnecté aux réseaux des pays voisins : Sénégal, Mali, "
               "Côte d'Ivoire, Libéria et Sierra Leone. La SOGEB propose l'accès à la capacité internationale et le "
               "transit IP international aux opérateurs autorisés.")]),
     ("backbone", "Colocation et partage d'infrastructures", "colocation-partage-infrastructures",
@@ -156,7 +156,8 @@ class Command(BaseCommand):
             sous_titre="4 365 km de fibre optique et un data center Tier III pour transporter et héberger "
                        "les données des opérateurs, des entreprises et des institutions.",
             backbone_texte="Un réseau de fibre optique qui relie les 10 régions, les 44 préfectures et plus de "
-                           "45 localités, interconnecté aux pays voisins.",
+                           "45 localités, interconnecté aux pays voisins, avec des services de colocation et de partage "
+                           "d'infrastructures.",
             datacenter_texte="Un data center Tier III de plus de 1 000 To, avec une gamme complète de services cloud "
                              "sécurisés et évolutifs.",
         ))
@@ -192,7 +193,7 @@ class Command(BaseCommand):
             title="Backbone national", slug="backbone-national", show_in_menus=True,
             seo_title="Backbone national à fibre optique de Guinée – SOGEB",
             search_description="Le Backbone national exploité par la SOGEB : 4 365 km de fibre optique, 62 points "
-                               "d'interconnexion et des liaisons vers six pays voisins.",
+                               "d'interconnexion et des liaisons vers cinq pays voisins.",
             introduction="Le Backbone national est le réseau de transport à fibre optique qui relie les grandes villes "
                          "de Guinée entre elles et aux pays voisins.",
             corps=corps(
@@ -214,7 +215,7 @@ class Command(BaseCommand):
                         "en continu par le NOC, et la sécurité logique repose sur des pare-feu de dernière génération et "
                         "des solutions de protection anti-DDoS."),
                 liste("Interconnexions internationales",
-                      ["Guinée-Bissau", "Sénégal", "Mali", "Côte d'Ivoire", "Libéria", "Sierra Leone"]),
+                      ["Sénégal", "Mali", "Côte d'Ivoire", "Libéria", "Sierra Leone"]),
             ),
         ))
         datacenter = ajouter(accueil, InfrastructurePage(
