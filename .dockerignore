@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 venv/
 backups/
+docker/letsencrypt/
+docker/certs/
