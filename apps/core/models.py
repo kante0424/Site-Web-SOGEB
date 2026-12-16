@@ -45,6 +45,22 @@ class SiteSettings(BaseSiteSetting):
         "Notre mission", blank=True, default=MISSION,
         help_text="Affichée avec la vision et les valeurs sur l'accueil et la page « La SOGEB ».")
     vision = models.TextField("Notre vision", blank=True, default=VISION)
+    verification_google = models.CharField(
+        "Code de validation Google", max_length=120, blank=True,
+        help_text="Google Search Console, validation par balise HTML : coller la ligne entière "
+                  "<meta name=\"google-site-verification\" content=\"…\"> ou seulement le code.")
+    verification_bing = models.CharField(
+        "Code de validation Bing", max_length=120, blank=True,
+        help_text="Bing Webmaster Tools, validation par balise : ligne entière ou seulement le code.")
+
+    def save(self, *args, **kwargs):
+        # Ne garde que le code si la ligne <meta ... content="..."> entière a été collée
+        import re
+        for champ in ("verification_google", "verification_bing"):
+            valeur = getattr(self, champ).strip()
+            trouve = re.search(r'content=["\']([^"\']+)["\']', valeur)
+            setattr(self, champ, trouve.group(1) if trouve else valeur)
+        super().save(*args, **kwargs)
 
     edit_handler = TabbedInterface([
         ObjectList([
@@ -62,6 +78,8 @@ class SiteSettings(BaseSiteSetting):
                              FieldPanel("pied_interconnexions"), FieldPanel("droits")], heading="Pied de page"),
         ], heading="En-tête et pied de page"),
         ObjectList([FieldPanel("mission"), FieldPanel("vision")], heading="Mission et vision"),
+        ObjectList([FieldPanel("verification_google"), FieldPanel("verification_bing")],
+                   heading="Référencement"),
     ])
 
     class Meta:

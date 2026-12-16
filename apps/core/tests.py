@@ -245,3 +245,17 @@ class SiteTests(TestCase):
         self.assertEqual(page.introduction, "4 365 km reliant les 10 régions et les 44 préfectures.")
         self.assertEqual(ChiffreCle.objects.get(unite="km").valeur, "4 365")
         self.assertEqual(corriger_contenus(), [])  # relancer ne change plus rien
+
+
+class VerificationMoteursTests(TestCase):
+    def test_balise_google_collee_entiere_affichee(self):
+        from wagtail.models import Site
+        from apps.core.models import SiteSettings
+        call_command("initialiser_sogeb", verbosity=0)
+        site = Site.objects.get(is_default_site=True)
+        reglages = SiteSettings.for_site(site)
+        reglages.verification_google = '<meta name="google-site-verification" content="AbC-123_x" />'
+        reglages.save()
+        self.assertEqual(SiteSettings.for_site(site).verification_google, "AbC-123_x")
+        reponse = self.client.get("/", HTTP_HOST=site.hostname)
+        self.assertContains(reponse, '<meta name="google-site-verification" content="AbC-123_x">')

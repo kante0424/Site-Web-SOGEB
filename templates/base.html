@@ -6,6 +6,7 @@
   <title>{% block title %}{% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }} – SOGEB{% endif %}{% endblock %}</title>
   {% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
   {% if page %}<link rel="canonical" href="{{ page.full_url }}">{% endif %}
+  {% with r=settings.core.SiteSettings %}{% if r.verification_google %}<meta name="google-site-verification" content="{{ r.verification_google }}">{% endif %}{% if r.verification_bing %}<meta name="msvalidate.01" content="{{ r.verification_bing }}">{% endif %}{% endwith %}
   <meta property="og:site_name" content="SOGEB">
   {% if page %}<meta property="og:title" content="{% firstof page.seo_title page.title %}">{% endif %}
   {% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}">{% endif %}
