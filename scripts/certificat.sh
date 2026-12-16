@@ -7,7 +7,8 @@
 #
 #   ./scripts/certificat.sh obtenir adresse@courriel www.domaine.gn domaine.gn
 #       Certificat Let's Encrypt. Conditions : le DNS des domaines pointe vers l'adresse publique du serveur
-#       et les ports 80 et 443 sont ouverts depuis Internet. L'adresse sert aux avis d'expiration.
+#       et les ports 80 et 443 sont ouverts depuis Internet. L'adresse sert aux avis d'expiration ;
+#       « - » à la place de l'adresse : aucune adresse transmise (le renouvellement automatique suffit).
 #
 #   ./scripts/certificat.sh renouveler
 #       Renouvelle le certificat s'il expire dans moins de 30 jours, puis recharge Nginx.
@@ -54,9 +55,10 @@ case "${1:-}" in
     [ $# -ge 1 ] || { echo "Indiquer au moins un nom de domaine"; exit 1; }
     DOMAINES=""
     for d in "$@"; do DOMAINES="$DOMAINES -d $d"; done
+    if [ "$COURRIEL" = "-" ]; then CONTACT="--register-unsafely-without-email"; else CONTACT="--email $COURRIEL"; fi
     # shellcheck disable=SC2086
     docker compose --profile certificat run --rm -T certbot certonly --webroot -w /var/www/certbot \
-      $DOMAINES --email "$COURRIEL" --agree-tos --no-eff-email --non-interactive
+      $DOMAINES $CONTACT --agree-tos --no-eff-email --non-interactive
     installer
     echo "Certificat Let's Encrypt installé. Penser à planifier le renouvellement (docs/EXPLOITATION.md)."
     ;;
