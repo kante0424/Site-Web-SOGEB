@@ -280,7 +280,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 
 .carte--pilier h3 { font-size: 1.8rem; text-transform: uppercase; }
 
-.carte--service .tuile-icone { width: 46px; height: 46px; margin-bottom: .9rem; }
+.carte--service .tuile-icone { width: 46px; height: 46px; margin-bottom: .9rem; border-radius: 12px; }
 .carte--service h3 { font-size: 1.35rem; }
 
 .carte__vignette { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--vert-800), var(--vert-600)); overflow: hidden; }

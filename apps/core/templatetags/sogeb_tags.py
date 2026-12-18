@@ -215,3 +215,20 @@ def image_partage(context, page=None):
     else:
         url = static("img/partage-sogeb.jpg")
     return request.build_absolute_uri(url)
+
+
+# Icône propre à chaque service (par son adresse) ; à défaut, celle de son pilier
+ICONES_SERVICES = {
+    "liaisons-louees-nationales": "reseau",
+    "capacite-internationale-transit-ip": "globe",
+    "colocation-partage-infrastructures": "batiment",
+    "colocation-racks": "serveur",
+    "cloud-virtualisation": "nuage",
+    "hebergement-services-collaboratifs": "courriel",
+    "services-manages-soc-noc": "cadenas",
+}
+
+
+@register.filter
+def icone_service(service):
+    return ICONES_SERVICES.get(service.slug, "serveur" if getattr(service, "pilier", "") == "datacenter" else "reseau")
