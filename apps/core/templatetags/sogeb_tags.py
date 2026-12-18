@@ -197,3 +197,21 @@ def drapeau(pays, largeur=48):
     hauteur = round(largeur * 2 / 3)
     return mark_safe(f'<svg class="drapeau" viewBox="0 0 30 20" width="{largeur}" height="{hauteur}" aria-hidden="true" '
                      f'focusable="false">{trace}</svg>')
+
+
+@register.simple_tag(takes_context=True)
+def image_partage(context, page=None):
+    """Adresse complète de l'image montrée quand un lien est partagé (WhatsApp, Facebook, LinkedIn…) :
+    la photo de la page si elle en a une, sinon l'image aux couleurs de la SOGEB."""
+    request = context.get("request")
+    if request is None:
+        return ""
+    image = getattr(getattr(page, "specific", None), "image", None) if page else None
+    if image is not None and hasattr(image, "get_rendition"):
+        try:
+            url = image.get_rendition("fill-1200x630|format-jpeg|jpegquality-80").url
+        except Exception:  # fichier absent ou illisible : on garde l'image par défaut
+            url = static("img/partage-sogeb.jpg")
+    else:
+        url = static("img/partage-sogeb.jpg")
+    return request.build_absolute_uri(url)

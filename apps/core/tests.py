@@ -287,3 +287,18 @@ class InterconnexionsTests(TestCase):
         self.assertEqual(corriger_texte(avant),
                          "Le Backbone national est le réseau de transport à fibre optique, de colocalisation et de "
                          "partage d'infrastructures qui relie les grandes villes de Guinée et les pays voisins.")
+
+
+class PartageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("initialiser_sogeb", verbosity=0)
+
+    def test_balises_de_partage_et_donnees_structurees(self):
+        import json
+        import re
+        accueil = self.client.get("/").content.decode()
+        self.assertRegex(accueil, r'<meta property="og:image" content="http://[^"]+partage-sogeb[^"]*\.jpg">')
+        donnees = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', accueil, re.S).group(1))
+        self.assertEqual(donnees["@type"], "Organization")
+        self.assertIn('property="og:url"', self.client.get("/contact/").content.decode())

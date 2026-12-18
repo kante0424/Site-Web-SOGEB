@@ -2,6 +2,9 @@
 {% load static wagtailcore_tags wagtailimages_tags sogeb_tags %}
 {% block title %}{% if page.seo_title %}{{ page.seo_title }}{% else %}SOGEB – {{ page.accroche|sans_asterisques }}{% endif %}{% endblock %}
 {% block body_class %}page-accueil{% endblock %}
+{% block donnees_structurees %}{% with c=settings.core.SiteSettings %}
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "SOGEB", "legalName": "{{ c.nom_complet|escapejs }}", "url": "{{ page.full_url|escapejs }}", "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-sogeb.png' %}"{% if c.telephone_principal %}, "telephone": "{{ c.telephone_principal|escapejs }}"{% endif %}{% if c.email_contact %}, "email": "{{ c.email_contact|escapejs }}"{% endif %}, "areaServed": "GN"}</script>
+{% endwith %}{% endblock %}
 {% block content %}
 {% with c=settings.core.SiteSettings %}
 <section class="hero{% if page.image_banniere %} hero--image{% endif %}">
