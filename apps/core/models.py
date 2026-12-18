@@ -16,7 +16,7 @@ class SiteSettings(BaseSiteSetting):
                                    default="Société de Gestion et d'Exploitation du Backbone National",
                                    help_text="Affiché à côté du logo et dans le pied de page.")
     mention_haut = models.CharField("Mention en haut de page", max_length=100,
-                                    default="République de Guinée · Site officiel de la SOGEB",
+                                    default="Site officiel de la SOGEB, République de Guinée",
                                     help_text="Petite ligne tout en haut, sur fond vert foncé.")
     tutelle = models.CharField(
         "Ministère de tutelle", max_length=160, blank=True,
@@ -30,7 +30,7 @@ class SiteSettings(BaseSiteSetting):
     pied_datacenter = models.CharField("Lien Data center", max_length=80, default="Data center Tier III")
     pied_interconnexions = models.CharField("Lien Interconnexions", max_length=80, default="Interconnexions régionales",
                                             help_text="Mène à la liste des pays voisins sur la page Backbone.")
-    droits = models.CharField("Mention de droits", max_length=100, default="SOGEB S.A · Tous droits réservés",
+    droits = models.CharField("Mention de droits", max_length=100, default="SOGEB S.A, tous droits réservés",
                               help_text="Précédée automatiquement de « © » et de l'année.")
     adresse = models.TextField("Adresse du siège", blank=True)
     telephone_principal = models.CharField("Téléphone principal", max_length=40, blank=True)

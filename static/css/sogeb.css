@@ -147,6 +147,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .surtitre--vert { color: var(--vert-700); }
 .etiquette { text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; font-weight: 700; color: var(--vert-700); margin-bottom: .45rem; }
 .etiquette--or { color: #8a5d05; }
+.etiquette__categorie { margin-right: .9rem; }
 
 /* ---------- Hero d'accueil ---------- */
 .hero { position: relative; color: var(--encre-2); overflow: hidden; isolation: isolate; background: #fff; }

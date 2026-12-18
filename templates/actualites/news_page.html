@@ -4,7 +4,7 @@
 <article>
   <section class="bandeau"><div class="conteneur conteneur--texte">
     <nav class="ariane" aria-label="Fil d'Ariane"><a href="{% pageurl page.get_parent %}">{{ page.get_parent.title }}</a></nav>
-    <p class="etiquette">{{ page.get_categorie_display }} · <time datetime="{{ page.date_publication|date:'Y-m-d' }}">{{ page.date_publication|date:"j F Y" }}</time></p>
+    <p class="etiquette"><span class="etiquette__categorie">{{ page.get_categorie_display }}</span> <time datetime="{{ page.date_publication|date:'Y-m-d' }}">{{ page.date_publication|date:"j F Y" }}</time></p>
     <h1>{{ page.title }}</h1>
     <p class="bandeau__intro">{{ page.chapo }}</p>
   </div></section>

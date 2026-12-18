@@ -121,12 +121,19 @@ def corriger_contenus():
         if not reglages.telephone_principal.strip():
             reglages.telephone_principal = TELEPHONE
             modifie = True
+        # Décembre 2026 : séparateurs « · » retirés des mentions d'en-tête et de pied de page
+        if reglages.mention_haut == "République de Guinée · Site officiel de la SOGEB":
+            reglages.mention_haut = "Site officiel de la SOGEB, République de Guinée"
+            modifie = True
+        if reglages.droits == "SOGEB S.A · Tous droits réservés":
+            reglages.droits = "SOGEB S.A, tous droits réservés"
+            modifie = True
         if reglages.email_contact.strip() in ("", ANCIEN_COURRIEL):
             reglages.email_contact = COURRIEL
             modifie = True
         if modifie:
             reglages.save()
-            corriges.append("Paramètres du site : téléphone et courriel")
+            corriges.append("Paramètres du site : coordonnées et mentions")
 
     for page in Page.objects.all().specific().iterator():
         # On repart de la dernière version enregistrée (brouillon compris) pour ne rien perdre
