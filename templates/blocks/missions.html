@@ -1,9 +1,9 @@
 {% load sogeb_tags %}
 {% if value.titre %}<h2>{{ value.titre }}</h2>{% else %}<h2 class="sr-only">Nos missions</h2>{% endif %}
-<div class="grille grille--4 grille--missions">
+<div class="missions">
   {% for m in value.missions %}
-  <article class="carte carte--mission anime">
-    <span class="tuile-icone">{% icone m.icone 26 %}</span>
+  <article class="mission anime">
+    <span class="mission__numero" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
     <h3>{{ m.titre }}</h3>
     <p>{{ m.texte }}</p>
   </article>

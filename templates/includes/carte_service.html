@@ -1,8 +1,7 @@
 {% load wagtailcore_tags sogeb_tags %}
 <article class="carte carte--service anime">
   <div class="carte__corps">
-    <span class="tuile-icone{% if service.pilier == 'datacenter' %} tuile-icone--or{% endif %}">{% if service.pilier == "datacenter" %}{% icone "serveur" 24 %}{% else %}{% icone "reseau" 24 %}{% endif %}</span>
-    <p class="etiquette">{% if service.pilier == "datacenter" %}Data center{% else %}Backbone{% endif %}</p>
+    {% if not groupe %}<p class="etiquette{% if service.pilier == 'datacenter' %} etiquette--or{% endif %}">{% if service.pilier == "datacenter" %}Data center{% else %}Backbone{% endif %}</p>{% endif %}
     <h3 class="carte__titre"><a href="{% pageurl service %}">{{ service.title }}</a></h3>
     <p>{{ service.resume }}</p>
     {% if service.publics %}<p class="carte__publics">Pour : {{ service.publics }}</p>{% endif %}

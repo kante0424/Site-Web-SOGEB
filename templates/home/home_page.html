@@ -98,10 +98,10 @@
     <header class="section__entete">
       <h2 class="section__titre">{{ page.missions_titre }}</h2>
     </header>
-    <div class="grille grille--4">
+    <div class="missions">
       {% for bloc in page.missions %}
-      <article class="carte carte--mission anime">
-        <span class="tuile-icone{% if forloop.counter|divisibleby:2 %} tuile-icone--or{% endif %}">{% icone bloc.value.icone 26 %}</span>
+      <article class="mission anime">
+        <span class="mission__numero" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
         <h3>{{ bloc.value.titre }}</h3>
         <p>{{ bloc.value.texte }}</p>
       </article>
@@ -124,7 +124,6 @@
           {% else %}{% include "includes/illustration.html" with nom="fibre" %}{% endif %}
         </div>
         <div class="carte__corps">
-        <span class="tuile-icone">{% icone "reseau" 28 %}</span>
         <p class="etiquette">Transport</p>
         <h3>{% if page.backbone_page %}<a href="{% pageurl page.backbone_page %}">{{ page.backbone_titre }}</a>{% else %}{{ page.backbone_titre }}{% endif %}</h3>
         <p>{{ page.backbone_texte }}</p>
@@ -137,8 +136,7 @@
           {% else %}{% include "includes/illustration.html" with nom="datacenter" %}{% endif %}
         </div>
         <div class="carte__corps">
-        <span class="tuile-icone tuile-icone--or">{% icone "serveur" 28 %}</span>
-        <p class="etiquette">Hébergement</p>
+        <p class="etiquette etiquette--or">Hébergement</p>
         <h3>{% if page.datacenter_page %}<a href="{% pageurl page.datacenter_page %}">{{ page.datacenter_titre }}</a>{% else %}{{ page.datacenter_titre }}{% endif %}</h3>
         <p>{{ page.datacenter_texte }}</p>
         {% if page.datacenter_page %}<span class="lien-fleche" aria-hidden="true">Découvrir le data center {% icone "fleche" 16 %}</span>{% endif %}

@@ -17,7 +17,6 @@
     <div class="grille grille--3">
       {% for sp in sous_pages %}
       <article class="carte carte--lien anime">
-        <span class="tuile-icone{% if forloop.counter|divisibleby:2 %} tuile-icone--or{% endif %}">{% if sp.slug == "organigramme" %}{% icone "institution" 24 %}{% elif sp.slug == "missions" %}{% icone "globe" 24 %}{% else %}{% icone "journal" 24 %}{% endif %}</span>
         <h3><a href="{% pageurl sp %}">{{ sp.title }}</a></h3>
         {% if sp.introduction %}<p>{{ sp.introduction|truncatewords:22 }}</p>{% endif %}
         <span class="lien-fleche" aria-hidden="true">Découvrir {% icone "fleche" 16 %}</span>
