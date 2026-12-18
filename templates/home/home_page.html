@@ -15,8 +15,8 @@
       <h1>{{ page.accroche|mise_en_avant }}</h1>
       {% if page.sous_titre %}<p class="hero__lead">{{ page.sous_titre }}</p>{% endif %}
       <div class="hero__actions">
-        {% if page.bouton_page %}<a class="bouton bouton--or" href="{% pageurl page.bouton_page %}">{{ page.bouton_texte }} {% icone "fleche" 18 %}</a>
-        {% elif page_services %}<a class="bouton bouton--or" href="{% pageurl page_services %}">{{ page.bouton_texte }} {% icone "fleche" 18 %}</a>{% endif %}
+        {% if page.bouton_page %}<a class="bouton bouton--or" href="{% pageurl page.bouton_page %}">{{ page.bouton_texte }}</a>
+        {% elif page_services %}<a class="bouton bouton--or" href="{% pageurl page_services %}">{{ page.bouton_texte }}</a>{% endif %}
         {% if page.backbone_page and page.bouton_secondaire %}<a class="bouton bouton--fantome" href="{% pageurl page.backbone_page %}">{{ page.bouton_secondaire }}</a>{% endif %}
       </div>
       {% if points_confiance %}
@@ -87,7 +87,7 @@
       <ul class="liste-coches">{% for p in points_presentation %}<li>{% icone "bouclier" 18 %}{{ p }}</li>{% endfor %}</ul>
       {% endif %}
       <div class="presentation__actions">
-        {% if page_sogeb %}<a class="bouton" href="{% pageurl page_sogeb %}">Découvrir la SOGEB {% icone "fleche" 18 %}</a>{% endif %}
+        {% if page_sogeb %}<a class="bouton" href="{% pageurl page_sogeb %}">Découvrir la SOGEB</a>{% endif %}
         {% if page_missions %}<a class="lien-fleche" href="{% pageurl page_missions %}">Nos missions {% icone "fleche" 16 %}</a>{% endif %}
       </div>
     </div>
@@ -127,6 +127,7 @@
           {% else %}{% include "includes/illustration.html" with nom="fibre" %}{% endif %}
         </div>
         <div class="carte__corps">
+        <span class="tuile-icone" aria-hidden="true">{% icone "reseau" 28 %}</span>
         <p class="etiquette">Transport</p>
         <h3>{% if page.backbone_page %}<a href="{% pageurl page.backbone_page %}">{{ page.backbone_titre }}</a>{% else %}{{ page.backbone_titre }}{% endif %}</h3>
         <p>{{ page.backbone_texte }}</p>
@@ -139,6 +140,7 @@
           {% else %}{% include "includes/illustration.html" with nom="datacenter" %}{% endif %}
         </div>
         <div class="carte__corps">
+        <span class="tuile-icone tuile-icone--or" aria-hidden="true">{% icone "serveur" 28 %}</span>
         <p class="etiquette etiquette--or">Hébergement</p>
         <h3>{% if page.datacenter_page %}<a href="{% pageurl page.datacenter_page %}">{{ page.datacenter_titre }}</a>{% else %}{{ page.datacenter_titre }}{% endif %}</h3>
         <p>{{ page.datacenter_texte }}</p>
@@ -185,7 +187,7 @@
       <div class="bande-appel__texte">
         <h2>{{ page.appel_titre }}</h2>
         {% if page.appel_texte %}<p>{{ page.appel_texte }}</p>{% endif %}
-        {% if page_contact %}<a class="bouton bouton--or" href="{% pageurl page_contact %}">{{ page.appel_bouton }} {% icone "fleche" 18 %}</a>{% endif %}
+        {% if page_contact %}<a class="bouton bouton--or" href="{% pageurl page_contact %}">{{ page.appel_bouton }}</a>{% endif %}
       </div>
       {% if c.telephone_principal or c.email_contact or c.adresse %}
       <ul class="bande-appel__tuiles">

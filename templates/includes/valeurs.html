@@ -5,11 +5,11 @@
     {% if c.mission or c.vision %}
     <div class="cap">
       {% if c.mission %}<article class="cap__bloc cap__bloc--mission anime">
-        <h2>Notre mission</h2>
+        <h2><span class="tuile-icone" aria-hidden="true">{% icone "globe" 24 %}</span>Notre mission</h2>
         <p>{{ c.mission }}</p>
       </article>{% endif %}
       {% if c.vision %}<article class="cap__bloc cap__bloc--vision anime">
-        <h2>Notre vision</h2>
+        <h2><span class="tuile-icone tuile-icone--or" aria-hidden="true">{% icone "activite" 24 %}</span>Notre vision</h2>
         <p>{{ c.vision }}</p>
       </article>{% endif %}
     </div>

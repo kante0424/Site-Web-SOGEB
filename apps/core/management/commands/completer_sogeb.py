@@ -162,6 +162,7 @@ class Command(BaseCommand):
         self.retirer_page_simandou()
         self.mettre_photos_officielles()
         self.illustrer_page_backbone()
+        self.galerie_data_center()
         self.visuels_accueil()
         self.illustrer_page_missions()
         self.montage_mission_exploiter()
@@ -257,6 +258,9 @@ class Command(BaseCommand):
             image.delete()
         self.stdout.write(self.style.SUCCESS("Photos officielles en place (data center, Backbone, siège)."))
 
+
+    def galerie_data_center(self):
+        _ajouter_galerie_data_center(self)
 
     def illustrer_page_backbone(self):
         """Transforme les trois sections de la page Backbone en « texte et image », image à droite. Une seule fois."""
@@ -501,6 +505,39 @@ class Command(BaseCommand):
 
         if _modifier_page(page, placer):
             self.stdout.write(self.style.SUCCESS("Page « Services » : image du Backbone et vignette du technicien."))
+
+
+GALERIE_DATA_CENTER = "Le data center en images"
+# Photos transmises par la Communication (11/12/2026), ajoutées en album le 18/12/2026.
+# Titres distincts de ANCIENNES_PHOTOS pour ne pas être retirées par mettre_photos_officielles.
+IMAGES_GALERIE_DATA_CENTER = [
+    ("photos/galerie-dc-baies.jpg", "Couloir des baies sécurisées du data center"),
+    ("photos/galerie-dc-incendie.jpg", "Détection et extinction automatiques d'incendie"),
+    ("photos/galerie-dc-batteries.jpg", "Salle des batteries de secours"),
+    ("photos/galerie-dc-conteneurs.jpg", "Conteneurs d'énergie du data center"),
+]
+
+
+def _ajouter_galerie_data_center(commande):
+    """Ajoute l'album « Le data center en images » à la fin de la page Data center. Une seule fois : si les photos
+    sont déjà dans la médiathèque, rien n'est fait (un album retiré dans l'administration n'est donc pas remis)."""
+    from apps.pages.models import InfrastructurePage
+
+    page = InfrastructurePage.objects.filter(slug="data-center").first()
+    if not page:
+        return
+    photos = [_importer_photo(titre, RESSOURCES / fichier) for fichier, titre in IMAGES_GALERIE_DATA_CENTER]
+    if not all(photos):
+        return  # déjà fait
+
+    def ajouter(version):
+        blocs = version.corps.get_prep_value()
+        blocs.append({"type": "galerie", "value": {"titre": GALERIE_DATA_CENTER, "images": [p.pk for p in photos]}})
+        version.corps = blocs
+        return True
+
+    if _modifier_page(page, ajouter):
+        commande.stdout.write(commande.style.SUCCESS("Page Data center : album de 4 photos ajouté."))
 
 
 def _importer_photo(titre, chemin):
