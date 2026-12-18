@@ -531,7 +531,13 @@ def _ajouter_galerie_data_center(commande):
         return  # déjà fait
 
     def ajouter(version):
-        blocs = version.corps.get_prep_value()
+        # Un album du même titre dont toutes les photos ont disparu de la médiathèque est remplacé
+        from wagtail.images import get_image_model
+
+        existantes = set(get_image_model().objects.values_list("pk", flat=True))
+        blocs = [b for b in version.corps.get_prep_value()
+                 if not (b["type"] == "galerie" and b["value"].get("titre") == GALERIE_DATA_CENTER
+                         and not existantes.intersection(b["value"].get("images") or []))]
         blocs.append({"type": "galerie", "value": {"titre": GALERIE_DATA_CENTER, "images": [p.pk for p in photos]}})
         version.corps = blocs
         return True

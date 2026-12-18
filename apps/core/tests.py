@@ -148,7 +148,7 @@ class SiteTests(TestCase):
         self.assertIsNone(page.image)
 
     def test_photos_officielles(self):
-        """Une photo officielle en tête de page, pas d'album ; les anciennes photos sont remplacées."""
+        """Une photo officielle en tête de page et l'album de 4 photos (18/12/2026) ; les anciennes sont remplacées."""
         from wagtail.images import get_image_model
 
         from apps.home.models import HomePage
@@ -157,11 +157,15 @@ class SiteTests(TestCase):
         Image = get_image_model()
         datacenter = InfrastructurePage.objects.get(slug="data-center")
         self.assertEqual(datacenter.image.title, "Allée des baies du data center SOGEB")
-        self.assertFalse([b for b in datacenter.corps if b.block_type == "galerie"])
+        albums = [b for b in datacenter.corps if b.block_type == "galerie"]
+        self.assertEqual(len(albums), 1)
+        self.assertEqual(len(albums[0].value["images"]), 4)
         self.assertTrue(InfrastructurePage.objects.get(slug="backbone-national").image.title.startswith("Déploiement"))
-        self.assertEqual(Image.objects.count(), 17)  # 3 photos de tête + 3 Backbone + 2 accueil + 6 missions + 3 services
+        self.assertEqual(Image.objects.count(), 21)  # 3 de tête + 3 Backbone + 2 accueil + 6 missions + 3 services + 4 album
         call_command("completer_sogeb", verbosity=0)  # relancer n'importe rien de plus
-        self.assertEqual(Image.objects.count(), 17)  # 3 photos de tête + 3 Backbone + 2 accueil + 6 missions + 3 services
+        self.assertEqual(Image.objects.count(), 21)
+        self.assertEqual(len([b for b in InfrastructurePage.objects.get(slug="data-center").corps
+                              if b.block_type == "galerie"]), 1)
         self.assertNotContains(self.client.get("/"), 'class="mosaique"')
         from apps.pages.models import StandardPage
         missions = StandardPage.objects.get(slug="missions")
@@ -174,7 +178,8 @@ class SiteTests(TestCase):
                          ["Une architecture redondante", "Une énergie sécurisée", "Sécurité et supervision"])
 
     def test_anciennes_photos_remplacees(self):
-        """Base d'une version précédente : ancienne photo + album → photo officielle, album retiré."""
+        """Base d'une version précédente : ancienne photo + ancien album → photo officielle, ancien album retiré,
+        nouvel album en place."""
         from wagtail.images import get_image_model
         from wagtail.images.tests.utils import get_test_image_file
 
@@ -192,7 +197,10 @@ class SiteTests(TestCase):
         call_command("completer_sogeb", verbosity=0)
         page.refresh_from_db()
         self.assertEqual(page.image.title, completer_sogeb.PHOTOS["data-center"][1])
-        self.assertFalse([b for b in page.corps if b.block_type == "galerie"])
+        albums = [b for b in page.corps if b.block_type == "galerie"]
+        self.assertEqual(len(albums), 1)
+        self.assertTrue(all(albums[0].value["images"]))
+        self.assertNotIn(ancienne.pk, [i.pk for i in albums[0].value["images"]])
         self.assertFalse(Image.objects.filter(pk=ancienne.pk).exists())
 
     def test_tutelle_simandou_et_interconnexions(self):
