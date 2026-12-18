@@ -36,9 +36,9 @@ SECRET_KEY = _cle_secrete_locale()
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 if TUNNEL:
-    # Services de lien public sans compte : Cloudflare (trycloudflare.com) ou, en secours, localhost.run (lhr.life) ou serveo
-    ALLOWED_HOSTS += [".trycloudflare.com", ".lhr.life", ".serveousercontent.com"]
-    CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com", "https://*.lhr.life", "https://*.serveousercontent.com"]
+    # Services de lien public sans compte : Cloudflare (trycloudflare.com) ou, en secours, localhost.run (lhr.life), serveo ou pinggy
+    ALLOWED_HOSTS += [".trycloudflare.com", ".lhr.life", ".serveousercontent.com", ".pinggy.link", ".pinggy.net", ".pinggy-free.link"]
+    CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com", "https://*.lhr.life", "https://*.serveousercontent.com", "https://*.pinggy.link", "https://*.pinggy.net", "https://*.pinggy-free.link"]
     # Le tunnel arrive en HTTP sur le poste mais le visiteur est en HTTPS.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
