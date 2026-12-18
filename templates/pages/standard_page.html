@@ -18,7 +18,7 @@
       {% for sp in sous_pages %}
       <article class="carte carte--lien anime">
         <h3><a href="{% pageurl sp %}">{{ sp.title }}</a></h3>
-        {% if sp.introduction %}<p>{{ sp.introduction|truncatewords:22 }}</p>{% endif %}
+        {% if sp.introduction %}<p>{{ sp.introduction|truncatewords:40 }}</p>{% endif %}
         <span class="lien-fleche" aria-hidden="true">Découvrir {% icone "fleche" 16 %}</span>
       </article>
       {% endfor %}

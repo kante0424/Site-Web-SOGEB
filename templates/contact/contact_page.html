@@ -18,12 +18,14 @@
   {% endif %}
   <form class="formulaire" action="{% pageurl page %}" method="post" novalidate>
     <h2>Écrivez-nous</h2>
+    <p class="formulaire__note">Les champs marqués d'un astérisque (*) sont obligatoires.</p>
+    {% if form.errors %}<p class="formulaire__alerte" role="alert">Le message n'a pas été envoyé : merci de corriger les champs signalés.</p>{% endif %}
     {% csrf_token %}
     {% for field in form %}
       <div class="champ{% if field.errors %} champ--erreur{% endif %}">
         <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
         {{ field }}
-        {% for e in field.errors %}<p class="champ__erreur">{{ e }}</p>{% endfor %}
+        {% if field.errors %}<p class="champ__erreur" id="erreur-{{ field.name }}">{{ field.errors|join:" " }}</p>{% endif %}
       </div>
     {% endfor %}
     <div class="piege" aria-hidden="true"><label for="site_web">Ne pas remplir</label><input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off"></div>

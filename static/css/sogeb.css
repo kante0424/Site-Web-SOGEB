@@ -412,6 +412,7 @@ p > .lien-fleche:only-child::after, .appel .lien-fleche::after { content: none; 
 .champ__erreur { color: var(--erreur); font-size: .88rem; margin: 0; }
 .piege { position: absolute; left: -9999px; }
 .formulaire__note { font-size: .84rem; color: var(--encre-3); }
+.formulaire__alerte { margin: 0 0 1.2rem; padding: .8rem 1rem; border-radius: var(--rayon-petit); background: #fdecea; color: var(--erreur); font-weight: 600; font-size: .92rem; }
 .contact--seul { grid-template-columns: minmax(0, var(--largeur-texte)); }
 
 /* ---------- Pied de page ---------- */

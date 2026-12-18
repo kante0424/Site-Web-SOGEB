@@ -11,6 +11,9 @@ from wagtail.contrib.forms.panels import FormSubmissionsPanel
 # Champ piège invisible : un humain le laisse vide, un robot le remplit
 CHAMP_PIEGE = "site_web"
 
+# Saisie automatique du navigateur pour les champs usuels (accessibilité, WCAG 1.3.5)
+SAISIE_AUTO = {"nom_et_prenom": "name", "organisation": "organization", "courriel": "email", "telephone": "tel"}
+
 
 def adresse_ip(request):
     """Adresse réelle du visiteur : transmise par Nginx (X-Real-IP) ou par le tunnel, sinon REMOTE_ADDR."""
@@ -58,6 +61,22 @@ class ContactPage(AbstractEmailForm):
 
     class Meta:
         verbose_name = "Page contact"
+
+    def get_form(self, *args, **kwargs):
+        """Formulaire avec les attributs d'accessibilité : champ obligatoire, saisie automatique,
+        et, après un envoi incomplet, lien entre chaque champ en erreur et son message."""
+        form = super().get_form(*args, **kwargs)
+        erreurs = form.errors if form.is_bound else {}
+        for nom, champ in form.fields.items():
+            attrs = champ.widget.attrs
+            if champ.required:
+                attrs["aria-required"] = "true"
+            if nom in SAISIE_AUTO:
+                attrs["autocomplete"] = SAISIE_AUTO[nom]
+            if nom in erreurs:
+                attrs["aria-invalid"] = "true"
+                attrs["aria-describedby"] = f"erreur-{nom}"
+        return form
 
     def serve(self, request, *args, **kwargs):
         if request.method == "POST" and request.POST.get(CHAMP_PIEGE):
