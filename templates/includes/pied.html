@@ -41,7 +41,6 @@
         {% if c.telephone_principal %}<li>{% icone "telephone" 16 %}<a href="tel:{{ c.telephone_principal|cut:' ' }}">{{ c.telephone_principal }}</a></li>{% endif %}
         {% if c.telephone_secondaire %}<li>{% icone "telephone" 16 %}<a href="tel:{{ c.telephone_secondaire|cut:' ' }}">{{ c.telephone_secondaire }}</a></li>{% endif %}
         {% if c.email_contact %}<li>{% icone "courriel" 16 %}<a href="mailto:{{ c.email_contact }}">{{ c.email_contact }}</a></li>{% endif %}
-        {% if c.horaires %}<li>{% icone "activite" 16 %}<span>{{ c.horaires }}</span></li>{% endif %}
         {% if not c.adresse and not c.telephone_principal and not c.email_contact %}<li>Conakry, République de Guinée</li>{% endif %}
       </ul>
     </div>
